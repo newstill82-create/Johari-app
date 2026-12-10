@@ -1,0 +1,1598 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>조하리창 진단 — 1:1 업무 관계·갈등 관리 지도</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- PDF 직접 저장용 html2pdf.js CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <!-- Google Fonts: Noto Sans KR & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans KR"', '"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            paper: '#F8F7F4',
+            ink: '#1E293B',
+            muted: '#64748B',
+            line: '#E6E2DA',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* 기본 타이포그래피 및 부드러운 전환 */
+    body {
+      background-color: #F8F7F4;
+      color: #1E293B;
+      -webkit-font-smoothing: antialiased;
+      word-break: keep-all;
+    }
+
+    /* 화면 전환 페이드 애니메이션 */
+    .fade-in {
+      animation: fadeIn 0.35s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 분석 중 4분면 펄스 애니메이션 */
+    @keyframes quadPulse {
+      0%, 100% { transform: scale(0.92); opacity: 0.45; }
+      50% { transform: scale(1.04); opacity: 1; }
+    }
+    .quad-1 { animation: quadPulse 1.4s ease-in-out infinite 0s; }
+    .quad-2 { animation: quadPulse 1.4s ease-in-out infinite 0.25s; }
+    .quad-3 { animation: quadPulse 1.4s ease-in-out infinite 0.5s; }
+    .quad-4 { animation: quadPulse 1.4s ease-in-out infinite 0.75s; }
+
+    /* 인쇄(PDF 저장) 전용 스타일 */
+    @media print {
+      body {
+        background-color: #FFFFFF !important;
+        color: #111827 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-card {
+        box-shadow: none !important;
+        border: 1px solid #E2E8F0 !important;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      .print-container {
+        max-width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .print-expand {
+        display: block !important;
+      }
+    }
+
+    /* 조하리창 4분면 매트릭스 전용 스타일 */
+    .vertical-text {
+      writing-mode: vertical-rl;
+      text-orientation: upright;
+      letter-spacing: 0.08em;
+    }
+    .johari-arrow-down {
+      clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), 50% 100%, 0 calc(100% - 10px));
+    }
+    .johari-arrow-right {
+      clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 0 100%);
+    }
+  </style>
+</head>
+<body class="min-h-screen font-sans selection:bg-slate-800 selection:text-white">
+
+  <!-- 상단 고정 유틸리티 바 (현장 배포 전용) -->
+  <header class="no-print sticky top-0 z-30 bg-paper/90 backdrop-blur-md border-b border-line/70">
+    <div class="max-w-xl mx-auto px-4 h-14 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <!-- 조하리의 창 미니 아이콘 -->
+        <div class="grid grid-cols-2 gap-0.5 w-5 h-5" aria-hidden="true">
+          <span class="bg-teal-600 rounded-[2px]"></span>
+          <span class="bg-amber-500 rounded-[2px]"></span>
+          <span class="bg-indigo-600 rounded-[2px]"></span>
+          <span class="bg-violet-500 rounded-[2px]"></span>
+        </div>
+        <span class="text-sm font-bold tracking-tight text-slate-800">조하리창 진단</span>
+      </div>
+
+      <span class="text-xs font-medium text-slate-500">1:1 업무 관계 · 갈등 관리</span>
+    </div>
+  </header>
+
+  <!-- 메인 앱 컨테이너 -->
+  <main class="max-w-xl mx-auto px-4 py-6 sm:py-8 print-container">
+
+    <!-- =========================================================
+         1. 시작 화면 (Start Screen)
+    ========================================================== -->
+    <section id="screen-start" class="fade-in">
+      <div class="bg-white rounded-3xl border border-line shadow-sm p-6 sm:p-8">
+        <!-- 상단 배지 및 소요 시간 -->
+        <div class="flex items-center justify-between mb-6">
+          <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">
+            1:1 업무 관계 · 갈등 관리 진단
+          </span>
+          <span class="text-xs font-medium text-slate-500">
+            총 16문항 · 약 2~4분
+          </span>
+        </div>
+
+        <!-- 진단 이름 & 마음을 끄는 질문 한 줄 -->
+        <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight mb-3">
+          조하리창 진단
+        </h1>
+        <p class="text-base sm:text-lg font-medium text-teal-800 leading-relaxed mb-5">
+          "내가 아는 나와 상대가 보는 나, 우리 사이의 소통 창은 지금 얼마나 열려 있을까요?"
+        </p>
+
+        <!-- 짧은 소개 -->
+        <p class="text-sm sm:text-base text-slate-600 leading-relaxed mb-6">
+          특정 업무 상대방과의 1:1 관계를 떠올리며 <strong class="font-semibold text-slate-800">열린 영역 · 보이지 않는 영역 · 숨겨진 영역 · 미지의 영역</strong>을 점검하고, 갈등을 예방·관리하기 위한 개선 행동 포인트를 찾는 진단입니다.
+        </p>
+
+        <!-- 4개 영역 미리보기 4분면 매트릭스 -->
+        <div class="mb-6 rounded-2xl bg-slate-50/70 border border-slate-200/80 p-3 sm:p-4">
+          <!-- 상단 축: 내가 나를 -->
+          <div class="grid grid-cols-[44px_1fr_34px] sm:grid-cols-[58px_1fr_42px] items-end mb-1.5">
+            <div></div>
+            <div>
+              <div class="flex justify-center mb-1">
+                <span class="px-3 py-0.5 text-[11px] sm:text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded">
+                  내가 나를
+                </span>
+              </div>
+              <div class="grid grid-cols-2 gap-1">
+                <div class="bg-slate-800 text-white text-[11px] sm:text-xs font-bold text-center py-1 rounded-t">알고 있다</div>
+                <div class="bg-slate-200 text-slate-700 text-[11px] sm:text-xs font-bold text-center py-1 rounded-t">모르고 있다</div>
+              </div>
+            </div>
+            <div></div>
+          </div>
+
+          <!-- 중앙: 좌측 축(자기개방 A) + 2x2 4분면 + 우측 축(타인이 나를) -->
+          <div class="grid grid-cols-[44px_1fr_34px] sm:grid-cols-[58px_1fr_42px] gap-1 items-stretch">
+            <!-- 좌측: 자기개방(A) 1~10 세로 화살표 -->
+            <div class="flex items-center justify-end gap-1 pr-0.5">
+              <div class="text-[9px] sm:text-[10px] font-bold text-slate-700 text-center leading-tight">
+                자기<br/>개방<br/>(A)
+              </div>
+              <div class="johari-arrow-down w-4 sm:w-5 h-full min-h-[210px] bg-slate-400 text-white flex flex-col items-center justify-between pt-1.5 pb-3.5 text-[8px] sm:text-[9px] font-bold select-none">
+                <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span>
+              </div>
+            </div>
+
+            <!-- 2x2 4분면 본체 -->
+            <div class="grid grid-cols-2 grid-rows-2 border border-slate-400 bg-white overflow-hidden">
+              <!-- Open: 열린 영역 -->
+              <div class="bg-white border-r border-b border-slate-300 flex flex-col">
+                <span class="self-start bg-[#0D2B66] text-white text-[10px] sm:text-xs font-bold px-2.5 py-0.5">Open</span>
+                <div class="flex-1 flex flex-col items-center justify-center text-center px-2 py-3 sm:py-4">
+                  <div class="text-xs sm:text-sm font-bold text-slate-900 underline underline-offset-4 mb-1.5">열린 영역</div>
+                  <p class="text-[10px] sm:text-xs text-slate-700 leading-snug">서로 잘 알아<br/>갈등 소지 거의 없음</p>
+                </div>
+              </div>
+
+              <!-- Blind: 보이지 않는 영역 -->
+              <div class="bg-[#E5F1DF] border-b border-slate-300 flex flex-col">
+                <span class="self-start bg-[#0D2B66] text-white text-[10px] sm:text-xs font-bold px-2.5 py-0.5">Blind</span>
+                <div class="flex-1 flex flex-col items-center justify-center text-center px-2 py-3 sm:py-4">
+                  <div class="text-xs sm:text-sm font-bold text-slate-900 underline underline-offset-4 mb-1.5">보이지 않는 영역</div>
+                  <p class="text-[10px] sm:text-xs text-slate-700 leading-snug">타인이 내게 말하기 꺼려<br/>갈등 잠재</p>
+                </div>
+              </div>
+
+              <!-- Hidden: 숨겨진 영역 -->
+              <div class="bg-[#E2EEF9] border-r border-slate-300 flex flex-col">
+                <span class="self-start bg-[#0D2B66] text-white text-[10px] sm:text-xs font-bold px-2.5 py-0.5">Hidden</span>
+                <div class="flex-1 flex flex-col items-center justify-center text-center px-2 py-3 sm:py-4">
+                  <div class="text-xs sm:text-sm font-bold text-slate-900 underline underline-offset-4 mb-1.5">숨겨진 영역</div>
+                  <p class="text-[10px] sm:text-xs text-slate-700 leading-snug">나의 감정과 태도를 숨겨<br/>노출될까 두려움 · 갈등 잠재</p>
+                </div>
+              </div>
+
+              <!-- Unknown: 미지의 영역 -->
+              <div class="bg-[#FDF1CD] flex flex-col">
+                <span class="self-start bg-[#0D2B66] text-white text-[10px] sm:text-xs font-bold px-2.5 py-0.5">Unknown</span>
+                <div class="flex-1 flex flex-col items-center justify-center text-center px-2 py-3 sm:py-4">
+                  <div class="text-xs sm:text-sm font-bold text-slate-900 underline underline-offset-4 mb-1.5">미지의 영역</div>
+                  <p class="text-[10px] sm:text-xs text-slate-700 leading-snug">서로 모르므로 오해<br/>갈등 발생 영역</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- 우측: 타인이 나를 (알고 있다 / 모르고 있다) -->
+            <div class="flex items-stretch gap-0.5 pl-0.5">
+              <div class="flex flex-col gap-1 flex-1">
+                <div class="flex-1 bg-slate-800 text-white rounded-r flex items-center justify-center">
+                  <span class="vertical-text text-[9px] sm:text-[10px] font-bold">알고 있다</span>
+                </div>
+                <div class="flex-1 bg-slate-200 text-slate-700 rounded-r flex items-center justify-center">
+                  <span class="vertical-text text-[9px] sm:text-[10px] font-bold">모르고 있다</span>
+                </div>
+              </div>
+              <div class="flex items-center">
+                <span class="vertical-text px-0.5 py-1.5 text-[9px] sm:text-[10px] font-semibold text-slate-700 bg-white border border-slate-300 rounded">타인이 나를</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 하단 축: 타인 피드백 수용(B) 1~10 가로 화살표 -->
+          <div class="grid grid-cols-[44px_1fr_34px] sm:grid-cols-[58px_1fr_42px] mt-1.5">
+            <div></div>
+            <div>
+              <div class="johari-arrow-right w-full h-4 sm:h-5 bg-slate-400 text-white flex items-center justify-between pl-2.5 pr-4 text-[8px] sm:text-[9px] font-bold select-none">
+                <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span>
+              </div>
+              <div class="text-center text-[10px] sm:text-xs font-bold text-slate-700 mt-1">
+                타인 피드백 수용 (B)
+              </div>
+            </div>
+            <div></div>
+          </div>
+        </div>
+
+        <!-- 1:1 진단 대상자 및 관계 입력 카드 -->
+        <div class="rounded-2xl bg-slate-50 border border-slate-200/90 p-4 sm:p-5 mb-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold text-slate-900">1:1 진단 대상 설정</h2>
+            <span class="text-[11px] font-medium text-teal-700 bg-teal-50 border border-teal-200 px-2 py-0.5 rounded-full">필수 입력</span>
+          </div>
+
+          <!-- 대상 선정 안내 메시지 -->
+          <div class="rounded-xl bg-teal-50/80 border border-teal-200/80 px-3.5 py-2.5 flex items-start gap-2">
+            <svg class="w-4 h-4 text-teal-700 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <p class="text-xs sm:text-sm font-medium text-teal-900 leading-relaxed">
+              관계를 점검하면 지금보다 업무나 관계에 더 도움이 될 것 같은 사람으로 진단합니다.
+            </p>
+          </div>
+
+          <!-- 대상자 별명/이니셜 -->
+          <div>
+            <label for="targetNameInput" class="block text-xs font-bold text-slate-700 mb-1.5">
+              진단 대상자 (진단할 상대방 별명 또는 이니셜)
+            </label>
+            <input
+              id="targetNameInput"
+              type="text"
+              maxlength="30"
+              placeholder="예: K팀장, MJ, 영업팀 A님"
+              class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900"
+            />
+          </div>
+
+          <!-- 나와의 관계 -->
+          <div>
+            <label for="targetRelationInput" class="block text-xs font-bold text-slate-700 mb-1.5">
+              나와의 관계
+            </label>
+            <div class="flex flex-wrap gap-2 mb-2.5" id="relationQuickChips" role="group" aria-label="나와의 관계 빠른 선택">
+              <button type="button" data-relation="상급자" aria-pressed="false" class="relation-chip cursor-pointer select-none px-3.5 py-2 rounded-full text-xs font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 active:scale-95 transition">상급자</button>
+              <button type="button" data-relation="하급자" aria-pressed="false" class="relation-chip cursor-pointer select-none px-3.5 py-2 rounded-full text-xs font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 active:scale-95 transition">하급자</button>
+              <button type="button" data-relation="동료" aria-pressed="false" class="relation-chip cursor-pointer select-none px-3.5 py-2 rounded-full text-xs font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 active:scale-95 transition">동료</button>
+              <button type="button" data-relation="고객" aria-pressed="false" class="relation-chip cursor-pointer select-none px-3.5 py-2 rounded-full text-xs font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 active:scale-95 transition">고객</button>
+              <button type="button" data-relation="타부서·협력사" aria-pressed="false" class="relation-chip cursor-pointer select-none px-3.5 py-2 rounded-full text-xs font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 active:scale-95 transition">타부서·협력사</button>
+            </div>
+            <input
+              id="targetRelationInput"
+              type="text"
+              maxlength="30"
+              placeholder="위에서 선택하거나 직접 입력 (예: 직속 상사, 프로젝트 고객)"
+              class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900"
+            />
+          </div>
+        </div>
+
+        <!-- 응답 안내 박스 -->
+        <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-4 mb-7 flex items-start gap-3">
+          <svg class="w-5 h-5 text-slate-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <div class="text-sm text-slate-700 leading-relaxed">
+            <p class="font-semibold text-slate-900 mb-0.5">정답이 없으니 평소 모습대로 답해 주세요.</p>
+            <p class="text-xs text-slate-500">이상적인 모습보다 입력한 상대방과 실제 업무를 주고받을 때 자주 나타나는 자연스러운 반응을 떠올리며 선택해 주세요.</p>
+          </div>
+        </div>
+
+        <!-- 진단 시작하기 버튼 -->
+        <button
+          id="startBtn"
+          type="button"
+          class="w-full py-4 px-6 rounded-2xl bg-slate-900 text-white text-base font-bold shadow-md hover:bg-slate-800 active:scale-[0.98] transition flex items-center justify-center gap-2"
+        >
+          <span>진단 시작하기</span>
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         2. 문항 화면 (Question Screen)
+    ========================================================== -->
+    <section id="screen-question" class="hidden fade-in">
+      <div class="bg-white rounded-3xl border border-line shadow-sm p-5 sm:p-8">
+        <!-- 현재 1:1 대상자 표시 배지 -->
+        <div class="mb-4 inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-teal-50 border border-teal-200 text-xs font-semibold text-teal-900">
+          <span class="w-2 h-2 rounded-full bg-teal-600"></span>
+          <span id="questionTargetBadge">1:1 대상: 상대방</span>
+        </div>
+
+        <!-- 상단 진행 표시 -->
+        <div class="mb-6">
+          <div class="flex items-center justify-between text-xs sm:text-sm font-semibold text-slate-600 mb-2">
+            <span id="questionCounter">문항 1 / 16</span>
+            <span id="progressPercent" class="text-slate-400">6%</span>
+          </div>
+          <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+            <div id="progressBar" class="h-full bg-slate-900 rounded-full transition-all duration-300" style="width: 6.25%"></div>
+          </div>
+        </div>
+
+        <!-- 문항 텍스트 -->
+        <div class="min-h-[112px] sm:min-h-[120px] flex items-center mb-6">
+          <h2 id="questionText" class="text-lg sm:text-xl font-bold text-slate-900 leading-relaxed">
+            <!-- JS에서 문항 주입 -->
+          </h2>
+        </div>
+
+        <!-- 5점 리커트 척도 응답 버튼 (모바일 터치 최적화) -->
+        <div id="scaleContainer" class="space-y-3 mb-7" role="radiogroup" aria-label="응답 척도">
+          <!-- JS에서 1~5점 버튼 생성 -->
+        </div>
+
+        <!-- 하단 네비게이션 (이전 문항으로 돌아가기) -->
+        <div class="flex items-center justify-between pt-3 border-t border-slate-100">
+          <button
+            id="prevBtn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 active:scale-95 transition disabled:opacity-35 disabled:pointer-events-none"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+            </svg>
+            <span>이전 문항</span>
+          </button>
+
+          <span class="text-xs text-slate-400">선택하면 다음 문항으로 이동합니다</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         3. 분석 중 화면 (Analyzing Screen)
+    ========================================================== -->
+    <section id="screen-analyzing" class="hidden fade-in">
+      <div class="bg-white rounded-3xl border border-line shadow-sm p-10 sm:p-14 text-center flex flex-col items-center justify-center min-h-[380px]">
+        <!-- 4분면 애니메이션 -->
+        <div class="grid grid-cols-2 gap-2.5 w-20 h-20 mb-8" aria-hidden="true">
+          <div class="quad-1 rounded-xl bg-teal-500"></div>
+          <div class="quad-2 rounded-xl bg-amber-400"></div>
+          <div class="quad-3 rounded-xl bg-indigo-500"></div>
+          <div class="quad-4 rounded-xl bg-violet-500"></div>
+        </div>
+
+        <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mb-2">
+          결과를 분석하고 있습니다
+        </h2>
+        <p class="text-sm text-slate-500">
+          4개 영역의 응답을 바탕으로 1:1 관계 진단 보고서를 정리하고 있습니다...
+        </p>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         4. 결과 보고서 화면 (Report Screen)
+    ========================================================== -->
+    <section id="screen-report" class="hidden fade-in space-y-5">
+
+      <!-- PDF 캡처 대상 보고서 본문 영역 -->
+      <div id="reportPdfArea" class="space-y-5">
+
+      <!-- ① 요약 카드 -->
+      <article class="print-card bg-white rounded-3xl border border-line shadow-sm p-6 sm:p-8">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-slate-100">
+          <span class="text-xs font-bold tracking-wider uppercase text-slate-500">
+            1:1 업무 관계 조하리창 진단 보고서
+          </span>
+          <span id="reportDate" class="text-xs font-medium text-slate-500"></span>
+        </div>
+
+        <!-- 1:1 진단 대상자 및 관계 요약 바 -->
+        <div class="mb-5 rounded-2xl bg-teal-50/70 border border-teal-200/80 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 text-xs sm:text-sm">
+            <span class="font-bold text-teal-800">진단 대상</span>
+            <span id="reportTargetName" class="font-bold text-slate-900"></span>
+          </div>
+          <div class="flex items-center gap-2 text-xs sm:text-sm">
+            <span class="font-bold text-teal-800">나와의 관계</span>
+            <span id="reportTargetRelation" class="px-2.5 py-0.5 rounded-full bg-white border border-teal-200 font-bold text-teal-900 text-xs"></span>
+          </div>
+        </div>
+
+        <!-- 전반적 고응답/저응답 경향 확인 배지 (해당 시 노출) -->
+        <div id="responsePatternAlert" class="hidden mb-4 rounded-2xl bg-amber-50 border border-amber-200 px-4 py-3 text-xs sm:text-sm text-amber-900 leading-relaxed"></div>
+
+        <!-- 전체 결과 유형 -->
+        <div class="mb-5">
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-slate-900 text-white mb-2.5">
+            <span id="overallTypeCategory">전체 결과 유형</span>
+          </div>
+          <h1 id="overallTypeTitle" class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight mb-2"></h1>
+          <!-- 동점 복합 성향 보조 태그 (해당 시 노출) -->
+          <div id="tieSecondaryBadge" class="hidden inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 mb-3"></div>
+          <p id="overallTypeSummary" class="text-base font-medium text-slate-700 leading-relaxed"></p>
+        </div>
+
+        <!-- 유형 상세 설명 (특징 / 강점 / 주의할 점 / Tell & Ask 행동 포인트) -->
+        <div class="rounded-2xl bg-slate-50 border border-slate-200/70 p-4 sm:p-5 space-y-4">
+          <p id="overallTypeDesc" class="text-sm text-slate-700 leading-relaxed"></p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            <div class="rounded-xl bg-white border border-slate-200/70 p-3.5">
+              <div class="text-xs font-bold text-teal-700 mb-1">강점</div>
+              <p id="overallTypeStrength" class="text-xs sm:text-sm text-slate-700 leading-relaxed"></p>
+            </div>
+            <div class="rounded-xl bg-white border border-slate-200/70 p-3.5">
+              <div class="text-xs font-bold text-amber-700 mb-1">주의할 점</div>
+              <p id="overallTypeCaution" class="text-xs sm:text-sm text-slate-700 leading-relaxed"></p>
+            </div>
+          </div>
+
+          <div class="pt-1">
+            <div class="text-xs font-bold text-slate-800 mb-2.5">갈등 관리를 위한 핵심 개선 행동 포인트</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <!-- 먼저 오픈(Tell)하는 부분 -->
+              <div class="rounded-xl bg-teal-50/70 border border-teal-200/80 p-3.5">
+                <div class="flex items-center gap-1.5 mb-2">
+                  <span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-teal-600 text-white">Tell</span>
+                  <span class="text-xs font-bold text-teal-900">먼저 오픈하는 부분</span>
+                </div>
+                <ul id="overallTypeTellActions" class="space-y-1.5 text-xs sm:text-sm text-slate-700 leading-relaxed"></ul>
+              </div>
+
+              <!-- 상대방에게 물어봐야(Ask) 하는 부분 -->
+              <div class="rounded-xl bg-indigo-50/70 border border-indigo-200/80 p-3.5">
+                <div class="flex items-center gap-1.5 mb-2">
+                  <span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-indigo-600 text-white">Ask</span>
+                  <span class="text-xs font-bold text-indigo-900">상대방에게 물어봐야 하는 부분</span>
+                </div>
+                <ul id="overallTypeAskActions" class="space-y-1.5 text-xs sm:text-sm text-slate-700 leading-relaxed"></ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- ② 영역별 결과 (채점 규칙 기반 정확 계산 + 4분면 + 막대그래프 + 상위 3개 영역 강조) -->
+      <article class="print-card bg-white rounded-3xl border border-line shadow-sm p-6 sm:p-8">
+        <div class="flex flex-wrap items-end justify-between gap-2 mb-5">
+          <div>
+            <span class="text-xs font-bold text-slate-400">SECTION 02</span>
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900">영역별 진단 결과</h2>
+          </div>
+          <span class="text-xs text-slate-500">4분면 현황 및 상위 3개 영역 강조</span>
+        </div>
+
+        <!-- 조하리창 4분면 시각화 (진단 결과 반영) -->
+        <div id="johariMatrixContainer" class="mb-6">
+          <!-- JS에서 4분면 매트릭스 렌더링 -->
+        </div>
+
+        <!-- 4개 영역 막대그래프 목록 -->
+        <div id="domainBarsContainer" class="space-y-4 mb-6">
+          <!-- JS에서 렌더링 -->
+        </div>
+
+        <!-- 영역별·수준별 상세 해석 아코디언/카드 -->
+        <div class="pt-4 border-t border-slate-100">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-bold text-slate-800">영역별 · 수준별 상세 해석</h3>
+            <span class="no-print text-xs text-slate-400">각 영역을 눌러 펼쳐보세요</span>
+          </div>
+          <div id="domainDetailsContainer" class="space-y-2.5">
+            <!-- JS에서 4개 영역 상세 카드 렌더링 -->
+          </div>
+        </div>
+      </article>
+
+      <!-- ③ 해석할 때 유의할 점 (보고서 1.4절 근거의 한계 요약) -->
+      <article class="print-card bg-slate-100/80 rounded-3xl border border-slate-200/80 p-5 sm:p-6">
+        <h2 class="text-sm font-bold text-slate-800 mb-2 flex items-center gap-1.5">
+          <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+          </svg>
+          <span>해석할 때 유의할 점</span>
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+          본 진단은 고정된 성격 판정이 아니라 현재 특정 업무 상대방과의 소통·갈등 관리 경향을 점검하는 자기 성찰 도구입니다. 단독 자기보고 방식의 특성상 스스로 인지하기 어려운 '보이지 않는 영역'과 '미지의 영역'은 상대방이 보는 실제 모습과 차이가 있을 수 있으며, 표준 규준 검증 전 초기 설계 기준을 따르므로 신뢰하는 동료나 상대방의 피드백과 함께 참고하시기 바랍니다.
+        </p>
+      </article>
+
+      </div>
+
+      <!-- 5. 결과 보고서 하단 액션 버튼 (인쇄/PDF 저장 시 숨김) -->
+      <div class="no-print space-y-3 pt-2 pb-10">
+        <div class="flex flex-col sm:flex-row gap-3">
+          <button
+            id="printPdfBtn"
+            type="button"
+            class="flex-1 py-4 px-5 rounded-2xl bg-slate-900 text-white text-sm sm:text-base font-bold shadow-sm hover:bg-slate-800 active:scale-[0.98] transition flex items-center justify-center gap-2 disabled:opacity-60 disabled:pointer-events-none"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            <span id="printPdfBtnText">보고서 PDF로 저장</span>
+          </button>
+
+          <button
+            id="restartBtn"
+            type="button"
+            class="flex-1 py-4 px-5 rounded-2xl bg-white border border-slate-300 text-slate-800 text-sm sm:text-base font-bold hover:bg-slate-50 active:scale-[0.98] transition"
+          >
+            처음으로 돌아가기
+          </button>
+        </div>
+
+        <div class="text-center">
+          <button
+            id="fallbackPrintBtn"
+            type="button"
+            class="text-xs text-slate-400 hover:text-slate-600 underline underline-offset-4 py-1 transition"
+          >
+            파일 다운로드가 안 될 경우 브라우저 인쇄 창으로 저장
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 토스트 메시지 (alert 대체) -->
+  <div
+    id="toastMessage"
+    class="no-print pointer-events-none fixed bottom-6 left-1/2 -translate-x-1/2 z-50 opacity-0 transition-opacity duration-300 bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-full shadow-lg"
+    role="status"
+    aria-live="polite"
+  ></div>
+
+  <!-- =========================================================
+       애플리케이션 데이터 및 로직 (JavaScript)
+  ========================================================== -->
+  <script>
+    /*************************************************************************
+     * 1. 진단 설계 보고서 기반 고정 데이터
+     *    - 측정 영역 4개, 문항 16개(정문항 12 + 역문항 4), 5점 리커트 척도
+     *    - 채점 규칙, 전체 유형 5종(Tell/Ask 행동 포인트), 영역별·수준별 12종 설명
+     *************************************************************************/
+
+    const SCALE_OPTIONS = [
+      { value: 1, label: '전혀 그렇지 않다' },
+      { value: 2, label: '그렇지 않은 편이다' },
+      { value: 3, label: '보통이다' },
+      { value: 4, label: '그런 편이다' },
+      { value: 5, label: '매우 그렇다' }
+    ];
+
+    // 동점 시 대인관계 변화 레버리지 우선순위 (보고서 4.1절)
+    const TIE_PRIORITY = ['blind', 'hidden', 'unknown', 'open'];
+
+    // 4개 측정 영역 메타데이터 및 조작적 정의 (보고서 2절, '눈먼 영역' → '보이지 않는 영역')
+    const DOMAINS = {
+      open: {
+        id: 'open',
+        name: '열린 영역',
+        eng: 'Open Area',
+        position: '나: 앎 / 상대: 앎',
+        definition: '자신의 생각, 감정, 선호하는 업무·소통 방식, 강점과 상태를 언어와 행동으로 투명하게 공유하여 상호 이해 지대를 넓히는 개방·공유 수준',
+        barColor: 'bg-teal-600',
+        softBg: 'bg-teal-50',
+        softBorder: 'border-teal-200',
+        badgeText: 'text-teal-800'
+      },
+      blind: {
+        id: 'blind',
+        name: '보이지 않는 영역',
+        eng: 'Blind Area',
+        position: '나: 모름 / 상대: 앎',
+        definition: '상대방의 피드백을 구하거나 수용하는 빈도가 낮고, 업무 중 나의 언행이 상대에게 미치는 영향을 점검하지 않아 상대가 보는 모습과 자기 인식 간 사각지대가 형성될 가능성',
+        barColor: 'bg-amber-500',
+        softBg: 'bg-amber-50',
+        softBorder: 'border-amber-200',
+        badgeText: 'text-amber-800'
+      },
+      hidden: {
+        id: 'hidden',
+        name: '숨겨진 영역',
+        eng: 'Hidden Area',
+        position: '나: 앎 / 상대: 모름',
+        definition: '스스로 인식하고 있는 업무 불안, 실수, 한계, 서운함, 본심을 상대방의 평가나 관계 갈등에 대한 우려로 의도적으로 감추고 드러내지 않는 은폐·보호 경향',
+        barColor: 'bg-indigo-600',
+        softBg: 'bg-indigo-50',
+        softBorder: 'border-indigo-200',
+        badgeText: 'text-indigo-800'
+      },
+      unknown: {
+        id: 'unknown',
+        name: '미지의 영역',
+        eng: 'Unknown Area',
+        position: '나: 모름 / 상대: 모름',
+        definition: '상대방과 새로운 업무 방식·역할을 시도하거나 내면의 갈등 유발 요인을 성찰할 기회가 제한되어, 나도 상대도 아직 확인하지 못한 잠재 역량과 반응이 미탐색 상태로 남아 있는 경향',
+        barColor: 'bg-violet-600',
+        softBg: 'bg-violet-50',
+        softBorder: 'border-violet-200',
+        badgeText: 'text-violet-800'
+      }
+    };
+
+    // 16개 업무 상황 기반 1:1 진단 문항 (영역별 정문항 3 + 역문항 1, Q04/Q08/Q12/Q16 역채점)
+    const QUESTIONS = [
+      { id: 'Q01', domain: 'open', reverse: false, text: '업무 회의나 1:1 대화에서 {target}에게 내 의견과 업무 입장을 이해하기 쉽게 솔직하게 표현하는 편이다.' },
+      { id: 'Q02', domain: 'open', reverse: false, text: '협업을 시작하거나 업무를 조율할 때 {target}에게 내가 선호하는 보고(소통) 또는 일 처리 기준을 먼저 알려준다.' },
+      { id: 'Q03', domain: 'open', reverse: false, text: '업무 일정이 빠듯하거나 심리적 압박을 받아 평소와 다를 때, {target}에게 현재 상태를 말로 공유한다.' },
+      { id: 'Q04', domain: 'open', reverse: true,  text: '{target}과 일할 때 내 의견이나 불편한 점을 말로 설명하기보다 상대가 눈치로 알아채 주기를 바라는 편이다.' },
+
+      { id: 'Q05', domain: 'blind', reverse: false, text: '{target}이 내 업무 또는 소통 방식에 대해 피드백을 주면, 겉으로는 들어도 속으로는 쉽게 수긍하기 어렵다.' },
+      { id: 'Q06', domain: 'blind', reverse: false, text: '{target}과 업무 회의나 협업을 마친 뒤, 내 태도나 표현이 상대에게 어떻게 비쳤을지 먼저 물어보지 않는 편이다.' },
+      { id: 'Q07', domain: 'blind', reverse: false, text: '내가 의도한 바와 다르게 {target}이 내 업무 지시나 말을 오해하거나 불편해하는 상황을 뒤늦게 알게 되는 경우가 있다.' },
+      { id: 'Q08', domain: 'blind', reverse: true,  text: '협업 과정에서 내가 놓치고 있는 소통 습관이나 개선점이 무엇인지 {target}에게 구체적으로 물어보고 참고한다.' },
+
+      { id: 'Q09', domain: 'hidden', reverse: false, text: '업무 중 실수하거나 부족함을 느꼈을 때, {target}에게 약점을 보이지 않으려고 괜찮은 척 넘기는 편이다.' },
+      { id: 'Q10', domain: 'hidden', reverse: false, text: '{target}과 함께 일하며 느끼는 업무 부담이나 걱정은 웬만하면 혼자 삭이고 말하지 않는다.' },
+      { id: 'Q11', domain: 'hidden', reverse: false, text: '{target}의 업무 의견에 동의하지 않거나 서운한 점이 있어도, 관계가 어색해질까 봐 겉으로 내색하지 않는다.' },
+      { id: 'Q12', domain: 'hidden', reverse: true,  text: '업무 중 도움이 필요하거나 막히는 부분이 생기면 체면을 신경 쓰기보다 {target}에게 솔직하게 도움을 청한다.' },
+
+      { id: 'Q13', domain: 'unknown', reverse: false, text: '{target}과 한 번도 해보지 않은 새로운 업무 방식이나 역할 조정 등에 심리적 부담감 때문에 선뜻 나서지 않는 편이다.' },
+      { id: 'Q14', domain: 'unknown', reverse: false, text: '{target}과 일할 때 내가 어떤 상황에서 유독 스트레스를 받거나 혹은 몰입하게 되는지 잘 파악이 안 된다.' },
+      { id: 'Q15', domain: 'unknown', reverse: false, text: '{target}과 예상치 못한 업무 갈등이나 돌발 상황이 생겼을 때, 내가 어떤 반응이나 태도를 보일지 예측이 안 된다.' },
+      { id: 'Q16', domain: 'unknown', reverse: true,  text: '{target}과 평소 안 해보던 협업 방식이나 새로운 업무를 시도하며 나도 모르는 새로운 면모를 자주 발견하는 편이다.' }
+    ];
+
+    // 전체 결과 유형 5종 (갈등 관리 관점 + Tell / Ask 행동 포인트 2분할)
+    const OVERALL_TYPES = {
+      open: {
+        category: '열린 영역 우세형',
+        title: '투명한 연결가형',
+        summary: '업무 생각과 기준을 솔직하게 나누며 관계의 신뢰를 넓혀 가는 소통 중심 유형입니다.',
+        desc: '상대방에게 자신의 업무 의견, 선호하는 협업 방식, 현재 진행 상태를 비교적 꾸밈없이 드러내어 상대가 나를 예측하기 쉽게 만듭니다. 함께 알고 있는 공유 지대가 넓어 협업에서 불필요한 오해가 줄어드는 편입니다. 다만 상대방의 개방 속도나 관계의 민감도를 고려한 완급 조절이 함께 이루어질 때 갈등 예방 효과가 더욱 커집니다.',
+        strength: '명확한 의사전달로 업무 신뢰를 빠르게 구축하고, 오해가 갈등으로 커지기 전에 조기에 해소합니다.',
+        caution: '상대의 소통 속도가 나보다 느릴 때 답답함을 느끼거나, 솔직한 직언이 상대에게는 다소 강하게 들릴 수 있습니다.',
+        tellActions: [
+          '업무 의견을 전할 때 결론뿐 아니라 "내가 이렇게 제안하는 의도는 함께 일정을 지키기 위해서입니다"처럼 긍정적 의도를 먼저 덧붙여 보시기 바랍니다.',
+          '민감한 이슈를 꺼낼 때는 감정이 올라온 직후보다 핵심 사실과 기대 사항을 한두 문장으로 정리해 부드럽게 공유해 보시기 바랍니다.'
+        ],
+        askActions: [
+          '내 입장을 충분히 설명한 직후에는 "제 제안에서 부담스럽거나 다르게 보시는 부분이 있으실까요?"라고 먼저 질문해 보시기 바랍니다.',
+          '상대방이 편하게 느끼는 보고 주기나 피드백 전달 방식을 직접 물어보고 서로의 소통 속도를 맞춰 보시기 바랍니다.'
+        ]
+      },
+      blind: {
+        category: '보이지 않는 영역 우세형',
+        title: '직진형 자기확신가형',
+        summary: '업무 기준과 추진력이 분명하지만, 상대가 느끼는 내 모습과 피드백을 점검할 기회가 적은 유형입니다.',
+        desc: '스스로 세운 업무 판단과 의도에 집중해 움직이는 경향이 강하며, 내 말투나 지시가 상대방에게 어떤 인상을 남기는지 별도로 확인하는 빈도는 낮은 편입니다. 상대의 조언이나 이견을 들을 때 본인의 의도와 다르다고 느끼면 방어적인 마음이 먼저 올라올 수 있습니다. 악의가 아니라 업무 몰입 과정에서 자연스럽게 생길 수 있는 인식 사각지대입니다.',
+        strength: '주변 시선에 과도하게 흔들리지 않고 소신 있게 업무 결정을 내리며 목표를 향해 빠르게 실행합니다.',
+        caution: '반복되는 업무 마찰이나 서먹함의 원인을 상대 탓으로만 돌리게 되면 중요한 관계 개선 신호를 놓칠 수 있습니다.',
+        tellActions: [
+          '업무 요청이나 피드백을 줄 때 내 머릿속의 배경과 의도를 생략하지 말고 "비판하려는 게 아니라 완성도를 높이고 싶어서 드리는 말씀입니다"처럼 먼저 밝혀 보시기 바랍니다.',
+          '상대의 지적에 즉각 해명하기보다 "그렇게 느끼실 수 있겠네요. 제가 놓친 부분을 알려주셔서 감사합니다"라고 수용 의사를 먼저 표현해 보시기 바랍니다.'
+        ],
+        askActions: [
+          '주요 협업이나 회의를 마친 뒤 "방금 제가 전달한 방식 중에 다소 급하거나 부담스럽게 느껴진 부분이 있었나요?"라고 구체적으로 물어보시기 바랍니다.',
+          '상대방에게 "우리가 함께 일할 때 제가 한 가지만 조율하면 가장 편해질 소통 습관이 무엇일까요?"라고 정기적으로 질문해 보시기 바랍니다.'
+        ]
+      },
+      hidden: {
+        category: '숨겨진 영역 우세형',
+        title: '신중한 내면수호자형',
+        summary: '겉으로 드러내는 모습보다 내면의 업무 고민과 감정이 훨씬 깊고 풍성한 신중형 유형입니다.',
+        desc: '스스로의 업무 부담이나 서운함은 비교적 잘 인지하고 있지만, 관계가 어색해지거나 부정적인 평가를 받을까 봐 속마음을 감추고 혼자 해결하려는 경향이 강합니다. 겉으로는 차분하고 협조적으로 보이지만 정작 본인은 내면의 피로감이 쌓여 어느 순간 관계에서 거리를 두게 될 수 있습니다. 안전한 수준에서 조금씩 속내를 여는 연습이 갈등 예방의 핵심입니다.',
+        strength: '말과 행동을 신중하게 고르며 감정적인 충돌을 피하고, 상대에게 차분하고 안정적인 인상을 줍니다.',
+        caution: '업무가 과중하거나 이견이 있을 때도 참기만 하다가 번아웃이 오거나, 상대가 나를 이해할 기회 자체를 차단할 수 있습니다.',
+        tellActions: [
+          '업무가 막히거나 일정이 빠듯할 때 완벽히 해결한 뒤 보고하기보다 "현재 이 단계에서 이런 부분이 조금 버겁습니다"라고 중간 상태를 먼저 공유해 보시기 바랍니다.',
+          '동의하기 어려운 요청이나 서운한 점이 생겼을 때 상대를 탓하지 않고 "제 입장에서는 일정상 이런 부분이 조금 부담됩니다"처럼 나-전달법으로 말해 보시기 바랍니다.'
+        ],
+        askActions: [
+          '혼자 추측하며 부담을 키우기 전에 "이 업무에서 가장 중요하게 보시는 우선순위와 마감 기준이 어디까지인가요?"라고 명확히 물어보시기 바랍니다.',
+          '도움이 필요할 때 체면을 신경 쓰기보다 "이 부분의 방향을 잡는 데 5분 정도 조언을 구해도 될까요?"라고 가볍게 질문해 보시기 바랍니다.'
+        ]
+      },
+      unknown: {
+        category: '미지의 영역 우세형',
+        title: '잠재력 대기형 탐색가형',
+        summary: '상대방과 아직 시도해 보지 않은 협업 방식과 발견되지 않은 소통 가능성이 넓게 열려 있는 유형입니다.',
+        desc: '익숙하고 안전한 기존 업무 패턴을 유지하는 편이며, 상대방과 새로운 협업 방식을 실험하거나 갈등 유발 요인을 함께 점검해 본 기회는 상대적으로 적었을 가능성이 있습니다. 어떤 업무 상황에서 스트레스가 커지고 어떤 방식에서 시너지가 나는지 아직 명확히 파악되지 않은 상태입니다. 작은 소통 실험만 더해도 관계의 돌파구가 빠르게 열릴 수 있습니다.',
+        strength: '기존의 고정된 갈등 프레임에 갇히지 않아, 새로운 협업 규칙을 도입할 때 유연하게 적응할 잠재력이 큽니다.',
+        caution: '어색함이나 실패에 대한 막연한 우려로 새로운 대화를 미루면 업무 거리감과 오해가 그대로 굳어질 수 있습니다.',
+        tellActions: [
+          '함께 일하며 유독 편했던 방식과 에너지가 소모되었던 상황을 하나씩 정리해 "저는 이런 방식으로 조율할 때 가장 집중이 잘 됩니다"라고 가볍게 공유해 보시기 바랍니다.',
+          '새로운 업무 방식이나 역할 조정을 제안할 때 거창한 변화 대신 "이번 프로젝트에서만 일주일 시험 삼아 이렇게 맞춰 볼까요?"라고 작은 실험을 먼저 제안해 보시기 바랍니다.'
+        ],
+        askActions: [
+          '상대방에게 "평소 협업하실 때 가장 편하게 느끼시는 소통 방식이나 피하고 싶은 상황이 있으신가요?"라고 서로의 업무 성향을 물어보시기 바랍니다.',
+          '예상치 못한 업무 갈등이나 이견이 지나간 뒤 "방금 상황에서 서로 다르게 이해했던 지점이 무엇이었을까요?"라고 가볍게 복기 질문을 건네 보시기 바랍니다.'
+        ]
+      },
+      balanced: {
+        category: '균형 조율형',
+        title: '상황 맞춤형 조율가형',
+        summary: '4개 영역이 한쪽으로 치우치지 않고 업무 상황에 따라 개방과 보호를 고르게 조절하는 유형입니다.',
+        desc: '상대방과의 관계 성격이나 업무 맥락에 맞추어 자신을 드러내는 정도와 감추는 정도를 비교적 유연하게 조율합니다. 피드백 수용이나 새로운 협업 시도에 있어서도 극단적이지 않고 안정적인 범위를 유지하고 있습니다. 다만 무난하게 맞추는 데 집중하다 보면 정작 관계의 핵심 갈등 이슈를 선명하게 다루지 못할 수 있어 의식적인 한 걸음이 도움이 됩니다.',
+        strength: '다양한 성향의 업무 파트너와 큰 마찰 없이 어울리며, 상황에 맞는 적절한 소통 거리를 유지합니다.',
+        caution: '갈등을 피하려 무난하게 넘기다 보면 중요한 업무 기대치나 속마음이 모호한 상태로 남을 수 있습니다.',
+        tellActions: [
+          '평소 무난하게 넘기던 업무 협의에서 내가 중요하게 여기는 기준이나 우선순위를 한 문장 더 선명하게 먼저 밝혀 보시기 바랍니다.',
+          '4개 영역 중 현재 이 관계에서 가장 개선하고 싶은 소통 습관 한 가지를 골라 상대에게 "앞으로 이 부분은 제가 먼저 공유드리겠습니다"라고 선언해 보시기 바랍니다.'
+        ],
+        askActions: [
+          '익숙한 균형에서 한 걸음 더 나아가기 위해 "최근 저와 협업하시면서 더 편해지거나 보완되면 좋을 점이 있을까요?"라고 솔직한 인상을 물어보시기 바랍니다.',
+          '업무 기대치가 엇갈릴 여지가 있는 과제에서는 "우리가 이 결과물에서 서로 다르게 기대하고 있는 부분이 있을까요?"라고 사전 확인 질문을 건네 보시기 바랍니다.'
+        ]
+      }
+    };
+
+    // 영역별·수준별 12종 상세 해석 (보고서 5.2절 기반, '눈먼 영역' → '보이지 않는 영역' & 업무 맥락 반영)
+    const DOMAIN_LEVEL_RESULTS = {
+      open_low: {
+        title: '조심스러운 소통 관찰자',
+        appearance: '업무 대화나 협업 자리에서 자신의 생각이나 입장을 먼저 드러내기보다 상대의 이야기를 듣고 상황을 살피는 편입니다. 꼭 필요한 정보만 간결하게 전달하고 개인적인 의견이나 업무 상태는 말로 표현하지 않고 지나가는 경우가 많습니다.',
+        impact: '차분하고 예의 바르다는 인상을 받지만, 때로는 "지금 무슨 생각을 하는지 알기 어렵다"거나 거리를 둔다고 느낄 수 있습니다.',
+        actions: [
+          '업무 회의나 대화 시작 시 "제 생각은 이렇습니다"라고 짧은 결론부터 한 문장으로 먼저 말해 보시기 바랍니다.',
+          '협업 상대에게 내가 선호하는 연락 방식이나 보고·작업 시간대를 미리 간단히 공유해 보시기 바랍니다.'
+        ]
+      },
+      open_mod: {
+        title: '상황을 읽는 균형 개방자',
+        appearance: '상대방과의 친밀도나 업무 자리의 성격에 따라 자신을 드러내는 수준을 자연스럽게 조절하는 편입니다. 업무상 필요한 의견은 무리 없이 공유하면서도, 민감한 주제는 신뢰가 쌓인 뒤에 조심스럽게 꺼내는 경향이 있습니다.',
+        impact: '지나치게 부담스럽지도, 너무 닫혀 있지도 않은 편안하고 예측 가능한 업무 파트너로 받아들여집니다.',
+        actions: [
+          '상대방에게 내가 업무할 때 중요하게 여기는 기준이나 우선순위를 한 가지 더 선명하게 공유해 보시기 바랍니다.',
+          '내 업무 상태를 상대가 짐작해 주길 기다리기보다 일정 여유나 컨디션 상황을 가볍게 먼저 알려 보시기 바랍니다.'
+        ]
+      },
+      open_high: {
+        title: '투명하고 명료한 소통가',
+        appearance: '자신의 업무 생각, 감정, 일 처리 방식을 상대방에게 솔직하고 분명하게 표현하는 편입니다. 말과 행동 사이에 숨김이 적어 상대방이 나의 의도를 오해할 여지가 크게 줄어듭니다.',
+        impact: '속이 훤히 보이고 뒤끝이 없어 믿고 일하기 편한 사람이라는 신뢰감을 줍니다. 다만 가끔 솔직함이 직설적으로 느껴질 수도 있습니다.',
+        actions: [
+          '내 의견이나 입장을 전한 직후에는 잠시 멈추어 상대방이 반응할 공간과 시간을 충분히 열어두시기 바랍니다.',
+          '민감한 업무 갈등 상황에서는 감정의 개방 속도를 한 단계 낮추어 상대의 수용 속도와 균형을 맞춰 보시기 바랍니다.'
+        ]
+      },
+      blind_low: {
+        title: '피드백에 열린 자기점검가',
+        appearance: '상대방의 조언이나 반응을 비교적 열린 태도로 받아들이고, 내 업무 언행이 상대에게 어떻게 비치는지 스스로 자주 점검하는 편입니다. 내가 놓치고 있을 만한 습관이나 오해 요소를 기꺼이 확인하려 하므로 인식 사각지대가 작을 가능성이 높습니다.',
+        impact: '말이 통하고 피드백을 주어도 불편해하지 않는 유연하고 성숙한 협업 파트너로 느껴집니다.',
+        actions: [
+          '상대의 피드백을 잘 수용하는 만큼, 그중 업무 원칙에 맞는 조언과 단순 취향 차이를 구분하는 내적 기준도 함께 점검해 보시기 바랍니다.',
+          '피드백을 받은 뒤 실제로 반영해 본 변화가 있다면 상대에게 고마움과 결과를 가볍게 전해 보시기 바랍니다.'
+        ]
+      },
+      blind_mod: {
+        title: '선택적 피드백 수용자',
+        appearance: '신뢰가 쌓인 맥락의 조언은 잘 귀담아듣지만, 예상치 못한 업무 지적이나 민감한 평가 앞에서는 잠시 방어적인 마음이 들 수 있습니다. 평소 먼저 피드백을 요청하기보다는 자연스럽게 듣게 되는 편이며 사소한 오해를 뒤늦게 알게 되기도 합니다.',
+        impact: '대체로 대화가 통하지만, 민감한 업무 주제나 비판이 오갈 때는 조심스럽게 말을 골라야 한다는 인상을 받을 수 있습니다.',
+        actions: [
+          '한 달에 한 번 정도 상대방에게 "요즘 저와 소통하면서 조금 다르게 느껴졌던 점이 있었나요?"라고 가볍게 물어보시기 바랍니다.',
+          '예상 밖의 업무 지적을 들었을 때 즉각 반박하기보다 잠시 시간을 두고 상대 관점에서 객관적으로 곱씹어 보시기 바랍니다.'
+        ]
+      },
+      blind_high: {
+        title: '자기 관점에 집중하는 사각지대 주의형',
+        appearance: '스스로 옳다고 믿는 업무 방식과 의도에 집중하는 편이어서, 상대의 눈에 비친 내 모습을 별도로 확인하거나 피드백을 구할 기회가 적은 상태입니다. 누군가 내 태도에 대해 언급하면 의도를 몰라준다는 생각에 속으로 거부감이 들 수 있습니다.',
+        impact: '주관이 뚜렷하고 추진력 있게 보이지만, 솔직한 피드백이나 다른 의견을 건네기에는 벽이 느껴진다고 생각할 수 있습니다.',
+        actions: [
+          '평가가 아니라 관찰 기록을 듣는다는 마음으로, 상대에게 내 소통 습관에 대한 구체적 예시를 한 가지만 물어보시기 바랍니다.',
+          '업무 오해가 생겼을 때 "그런 뜻이 아니었다"고 해명하기 전에 "상대 입장에서는 그렇게 들릴 수 있었겠다"고 먼저 인정해 보시기 바랍니다.',
+          '내가 보낸 업무 메신저나 이메일 기록을 며칠 뒤 제3자의 시선으로 다시 읽어보며 어조와 인상을 점검해 보시기 바랍니다.'
+        ]
+      },
+      hidden_low: {
+        title: '꾸밈없는 진솔한 개방자',
+        appearance: '업무 중 실수나 부족함, 도움이 필요한 순간에도 체면을 지나치게 신경 쓰기보다 솔직하게 알리고 협력을 구하는 편입니다. 서운한 점이나 업무 걱정을 혼자 오래 담아두기보다 비교적 가볍게 말로 풀어내는 경향이 있습니다.',
+        impact: '가식이 없고 진솔해서 다가가기 편하며, 어려움을 솔직히 나누므로 도와주고 싶은 마음이 잘 생깁니다.',
+        actions: [
+          '솔직한 표현이 항상 즉각적인 해결을 보장하지는 않으므로, 감정이 격한 순간에는 10분만 호흡을 고른 뒤 말로 옮겨 보시기 바랍니다.',
+          '업무 취약점이나 개인적 고민을 나누기 전 상대와의 심리적 안전도와 상황 맥락을 한 번 확인해 보시기 바랍니다.'
+        ]
+      },
+      hidden_mod: {
+        title: '경계를 조절하는 신중한 공유자',
+        appearance: '일상적인 업무 생각은 나누지만, 깊은 약점이나 관계 내 서운함 같은 민감한 감정은 상대와 상황을 보아가며 선택적으로 공개합니다. 혼자 감당할 일과 도움을 청할 일을 나름의 기준으로 구분하며 균형을 잡아가고 있습니다.',
+        impact: '사려 깊고 예의를 지키는 사람으로 비치며, 신뢰가 쌓이면 진솔한 업무 이야기도 나눌 수 있는 상대로 여겨집니다.',
+        actions: [
+          '혼자 해결하려다 업무가 지체될 때는 "이 부분에서 막히는데 방향만 조금 조언받을 수 있을까요?"라고 작게 요청해 보시기 바랍니다.',
+          '서운하거나 불편한 점을 참기만 했다가 관계가 멀어지는 느낌이 든다면, 감정이 쌓이기 전에 부드러운 어조로 먼저 꺼내 보시기 바랍니다.'
+        ]
+      },
+      hidden_high: {
+        title: '속마음을 아끼는 내면 보호자',
+        appearance: '업무 실수나 불안, 서운함, 부담감을 상대에게 드러내지 않고 혼자 안으로 삭이며 해결하려는 경향이 강합니다. 관계가 어색해지거나 약점이 잡힐 수 있다는 조심스러움 때문에 겉으로는 늘 괜찮은 모습을 유지하려 애쓸 수 있습니다.',
+        impact: '속내를 쉽게 읽을 수 없어 조심스럽고, 정작 업무가 버거운 상황일 때도 상대가 알아채고 도와주기가 어렵다고 느낄 수 있습니다.',
+        actions: [
+          '완벽하게 정리된 모습만 보이려 하기보다, "요즘 사실 이 일정이 조금 버거운 부분이 있다"고 솔직한 상태를 10%만 열어 보시기 바랍니다.',
+          '상대의 업무 의견에 동의하기 어려울 때 무조건 참기보다 "그 점도 좋지만, 제 입장에서는 이런 부분이 조금 걱정됩니다"라고 완곡하게 표현해 보시기 바랍니다.',
+          '내가 숨기는 이유가 건강한 경계 보호인지, 평가나 갈등에 대한 두려움 때문인지 스스로에게 가볍게 질문해 보시기 바랍니다.'
+        ]
+      },
+      unknown_low: {
+        title: '스스로를 개척하는 경험 탐색가',
+        appearance: '새로운 협업 방식이나 역할 조정에 비교적 적극적으로 참여하며, 그 과정에서 자신의 강점과 스트레스 반응 패턴을 자주 발견하는 편입니다. 상대와 일할 때 무엇이 잘 맞고 무엇이 불편한지 스스로 꽤 선명하게 파악하고 있습니다.',
+        impact: '유연하고 생동감이 있으며, 새로운 업무 변화를 두려워하지 않고 도전하는 에너지가 상대에게도 긍정적인 자극을 줍니다.',
+        actions: [
+          '새로운 시도를 늘리는 것만큼 이미 잘 작동하는 협업 규칙을 안정적으로 유지하는 시간도 균형 있게 배치해 보시기 바랍니다.',
+          '다양한 협업 경험 속에서 발견한 나의 작동 원리를 상대와 나누며 서로의 일하는 방식을 더 정교하게 맞춰 보시기 바랍니다.'
+        ]
+      },
+      unknown_mod: {
+        title: '익숙함과 새로움 사이의 탐험가',
+        appearance: '평소의 익숙한 업무 방식을 바탕으로 필요하거나 흥미로운 기회가 오면 새로운 시도에도 나서는 편입니다. 일상 협업 패턴은 어느 정도 알고 있지만, 예상치 못한 갈등이나 낯선 역할에서의 내 반응까지는 아직 확인되지 않은 부분이 남아 있습니다.',
+        impact: '무모하지 않으면서도 상황에 따라 새로운 역할을 맡을 수 있는 안정적인 적응력을 갖춘 협업 파트너로 보입니다.',
+        actions: [
+          '상대방과 평소 미뤄두었던 새로운 회의 방식이나 업무 공유 도구를 작은 과제부터 하나 정해 시도해 보시기 바랍니다.',
+          '낯선 갈등이나 협업 상황을 겪은 뒤에는 결과의 성패보다 "그 순간 나는 어떤 감정을 느꼈고 무엇에 반응했는가"를 짧게 복기해 보시기 바랍니다.'
+        ]
+      },
+      unknown_high: {
+        title: '아직 펼쳐지지 않은 잠재 가능성형',
+        appearance: '실패나 어색함에 대한 부담으로 새로운 협업 방식이나 대화 시도에 나서기보다 익숙한 범위에 머무르는 경우가 많습니다. 상대와 일할 때 내 감정의 기복이나 몰입 조건을 깊이 살펴볼 여유가 적어 스스로의 반응이 모호하게 느껴질 수 있습니다.',
+        impact: '익숙한 업무에서는 안정적이지만, 아직 보여주지 못한 숨은 역량이나 소통 스타일이 많을 것 같다는 궁금증을 남깁니다.',
+        actions: [
+          '거창한 변화가 아니라 메신저 대신 5분 짧은 대화 시도하기처럼 실패 부담이 적은 작은 소통 실험을 주 1회 시도해 보시기 바랍니다.',
+          '일주일간 상대와 일하며 유독 피곤했던 순간과 일이 잘 풀렸던 순간을 각각 적어보며 내면의 반응 지도를 그려보시기 바랍니다.',
+          '새로운 협업 방식이나 역할 제안이 올 때 바로 거절하기보다 "이번 한 번만 작게 시도해 보겠다"며 문턱을 넘어 보시기 바랍니다.'
+        ]
+      }
+    };
+
+    /*************************************************************************
+     * 2. 애플리케이션 상태 관리
+     *************************************************************************/
+    let currentTargetName = '';
+    let currentTargetRelation = '';
+    let shuffledQuestions = [];
+    let answers = {}; // { Q01: 4, ... }
+    let currentIdx = 0;
+    let latestReportData = null;
+    let toastTimer = null;
+
+    /*************************************************************************
+     * 3. 유틸리티 함수
+     *************************************************************************/
+    // 대상자 호칭에 '님'이 중복되지 않도록 자동 정리 (예: '영업팀 A님' -> '영업팀 A님', 'K팀장' -> 'K팀장님')
+    function formatTargetHonorific(name) {
+      const trimmed = String(name || '').trim();
+      if (!trimmed) return '상대방님';
+      return trimmed.endsWith('님') ? trimmed : `${trimmed}님`;
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toastMessage');
+      if (!toast) return;
+      toast.textContent = message;
+      toast.classList.remove('opacity-0');
+      toast.classList.add('opacity-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0');
+      }, 2600);
+    }
+
+    function switchScreen(screenId) {
+      ['screen-start', 'screen-question', 'screen-analyzing', 'screen-report'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (id === screenId) {
+          el.classList.remove('hidden');
+        } else {
+          el.classList.add('hidden');
+        }
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // 나와의 관계 칩 활성화 상태 동기화
+    function syncRelationChips(selectedValue) {
+      const normalized = (selectedValue || '').trim();
+      document.querySelectorAll('.relation-chip').forEach(chip => {
+        const isActive = chip.getAttribute('data-relation') === normalized;
+        chip.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+        if (isActive) {
+          chip.classList.remove('bg-white', 'text-slate-700', 'border-slate-300', 'hover:bg-slate-100');
+          chip.classList.add('bg-slate-900', 'text-white', 'border-slate-900', 'hover:bg-slate-800');
+        } else {
+          chip.classList.remove('bg-slate-900', 'text-white', 'border-slate-900', 'hover:bg-slate-800');
+          chip.classList.add('bg-white', 'text-slate-700', 'border-slate-300', 'hover:bg-slate-100');
+        }
+      });
+    }
+
+    /**
+     * 같은 영역 문항이 연달아 나오지 않도록 라운드 기반 셔플
+     * - 각 영역의 4문항을 내부 셔플한 뒤, 라운드별 영역 순서도 이전 라운드 마지막 영역과 겹치지 않게 셔플
+     */
+    function buildNonConsecutiveQuestions() {
+      const domainKeys = ['open', 'blind', 'hidden', 'unknown'];
+      const buckets = {};
+      domainKeys.forEach(key => {
+        buckets[key] = QUESTIONS.filter(q => q.domain === key).sort(() => Math.random() - 0.5);
+      });
+
+      const result = [];
+      let prevDomain = null;
+
+      for (let round = 0; round < 4; round++) {
+        const order = [...domainKeys].sort(() => Math.random() - 0.5);
+        // 이전 라운드의 마지막 영역과 이번 라운드 첫 영역이 같으면 위치 교체
+        if (prevDomain && order[0] === prevDomain) {
+          const swapIdx = 1 + Math.floor(Math.random() * 3);
+          [order[0], order[swapIdx]] = [order[swapIdx], order[0]];
+        }
+        order.forEach(dKey => {
+          result.push(buckets[dKey][round]);
+        });
+        prevDomain = order[order.length - 1];
+      }
+      return result;
+    }
+
+    /*************************************************************************
+     * 4. 진단 진행 로직 (시작 → 문항 응답 → 분석 중 → 결과)
+     *************************************************************************/
+    function startDiagnosis() {
+      const nameInput = document.getElementById('targetNameInput');
+      const relInput = document.getElementById('targetRelationInput');
+
+      const nameVal = nameInput.value.trim();
+      const relVal = relInput.value.trim();
+
+      if (!nameVal) {
+        showToast('진단할 상대방의 별명 또는 이니셜을 입력해 주세요.');
+        nameInput.focus();
+        return;
+      }
+      if (!relVal) {
+        showToast('나와의 관계를 선택하거나 직접 입력해 주세요.');
+        relInput.focus();
+        return;
+      }
+
+      currentTargetName = nameVal;
+      currentTargetRelation = relVal;
+      shuffledQuestions = buildNonConsecutiveQuestions();
+      answers = {};
+      currentIdx = 0;
+
+      document.getElementById('questionTargetBadge').textContent =
+        `1:1 대상: ${currentTargetName} (${currentTargetRelation})`;
+
+      switchScreen('screen-question');
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const total = shuffledQuestions.length;
+      const q = shuffledQuestions[currentIdx];
+      const pct = Math.round(((currentIdx + 1) / total) * 100);
+
+      document.getElementById('questionCounter').textContent = `문항 ${currentIdx + 1} / ${total}`;
+      document.getElementById('progressPercent').textContent = `${pct}%`;
+      document.getElementById('progressBar').style.width = `${pct}%`;
+
+      // 문항 내 {target} 토큰을 입력한 상대방 별명/이니셜('님' 중복 방지)로 치환
+      const formattedText = q.text.replace(/\{target\}/g, formatTargetHonorific(currentTargetName));
+      document.getElementById('questionText').textContent = formattedText;
+
+      // 이전 문항 버튼 상태
+      document.getElementById('prevBtn').disabled = currentIdx === 0;
+
+      // 5점 리커트 척도 버튼 렌더링
+      const container = document.getElementById('scaleContainer');
+      container.innerHTML = '';
+      const selectedVal = answers[q.id];
+
+      SCALE_OPTIONS.forEach(opt => {
+        const isSelected = selectedVal === opt.value;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.setAttribute('role', 'radio');
+        btn.setAttribute('aria-checked', isSelected ? 'true' : 'false');
+        btn.className = isSelected
+          ? 'w-full text-left px-5 py-4 rounded-2xl border-2 border-slate-900 bg-slate-900 text-white font-bold shadow-sm transition active:scale-[0.98] flex items-center justify-between'
+          : 'w-full text-left px-5 py-4 rounded-2xl border border-slate-200 bg-slate-50/70 hover:bg-slate-100 hover:border-slate-300 text-slate-800 font-medium transition active:scale-[0.98] flex items-center justify-between';
+
+        btn.innerHTML = `
+          <span class="text-sm sm:text-base">${escapeHtml(opt.label)}</span>
+          <span class="w-7 h-7 rounded-full text-xs font-bold flex items-center justify-center shrink-0 ${
+            isSelected ? 'bg-white text-slate-900' : 'bg-white border border-slate-200 text-slate-500'
+          }">${opt.value}</span>
+        `;
+
+        btn.addEventListener('click', () => handleSelectOption(q.id, opt.value));
+        container.appendChild(btn);
+      });
+    }
+
+    function handleSelectOption(questionId, value) {
+      answers[questionId] = value;
+
+      // 선택 피드백이 잠시 보이도록 짧은 딜레이 후 다음 문항 이동
+      renderQuestion();
+
+      setTimeout(() => {
+        if (currentIdx < shuffledQuestions.length - 1) {
+          currentIdx += 1;
+          renderQuestion();
+        } else {
+          finishDiagnosis();
+        }
+      }, 140);
+    }
+
+    function goPrevQuestion() {
+      if (currentIdx > 0) {
+        currentIdx -= 1;
+        renderQuestion();
+      }
+    }
+
+    function finishDiagnosis() {
+      switchScreen('screen-analyzing');
+
+      // 보고서 채점 로직 실행
+      latestReportData = calculateReport();
+
+      // 1.5초 분석 애니메이션 후 결과 보고서 표시
+      setTimeout(() => {
+        renderReport(latestReportData);
+        switchScreen('screen-report');
+      }, 1500);
+    }
+
+    /*************************************************************************
+     * 5. 보고서 채점·해석 규칙 정확 구현 (AI 미사용, 결정론적 계산)
+     *************************************************************************/
+    function getLevelInfo(mean) {
+      if (mean < 2.5) {
+        return { key: 'low', label: '낮음', badgeClass: 'bg-slate-100 text-slate-700 border-slate-200' };
+      }
+      if (mean <= 3.5) {
+        return { key: 'mod', label: '보통', badgeClass: 'bg-sky-50 text-sky-800 border-sky-200' };
+      }
+      return { key: 'high', label: '높음', badgeClass: 'bg-rose-50 text-rose-800 border-rose-200' };
+    }
+
+    function calculateReport() {
+      const domainKeys = ['open', 'blind', 'hidden', 'unknown'];
+      const domainResults = {};
+
+      domainKeys.forEach(dKey => {
+        const items = QUESTIONS.filter(q => q.domain === dKey);
+        let sum = 0;
+        let validCount = 0;
+
+        items.forEach(q => {
+          const raw = answers[q.id];
+          if (typeof raw === 'number' && raw >= 1 && raw <= 5) {
+            const scored = q.reverse ? (6 - raw) : raw;
+            sum += scored;
+            validCount += 1;
+          }
+        });
+
+        const rawMean = validCount > 0 ? sum / validCount : 0;
+        const scaledTotal = Math.round(rawMean * 4);
+        const level = getLevelInfo(rawMean);
+        const detailKey = `${dKey}_${level.key}`;
+
+        domainResults[dKey] = {
+          id: dKey,
+          meta: DOMAINS[dKey],
+          rawMean,
+          displayMean: rawMean.toFixed(2),
+          scaledTotal,
+          percent: Math.round((rawMean / 5) * 100),
+          level,
+          detailKey,
+          detail: DOMAIN_LEVEL_RESULTS[detailKey]
+        };
+      });
+
+      // 평균 기준 내림차순 정렬 (완전 동점 시 TIE_PRIORITY 순)
+      const ranked = Object.values(domainResults).sort((a, b) => {
+        if (Math.abs(b.rawMean - a.rawMean) > 1e-9) {
+          return b.rawMean - a.rawMean;
+        }
+        return TIE_PRIORITY.indexOf(a.id) - TIE_PRIORITY.indexOf(b.id);
+      });
+
+      const maxMean = ranked[0].rawMean;
+      const minMean = ranked[ranked.length - 1].rawMean;
+      const delta = maxMean - minMean;
+
+      // 전체 결과 유형 분류 (보고서 4.1절)
+      let overallKey = 'balanced';
+      let tiedSecondaryNames = [];
+      let responsePatternNote = '';
+
+      if (delta <= 0.5 + 1e-9) {
+        overallKey = 'balanced';
+        const allHigh = ranked.every(d => d.rawMean > 3.5);
+        const allLow = ranked.every(d => d.rawMean < 2.5);
+        if (allHigh) {
+          responsePatternNote = '전반적 고응답 경향 확인 안내: 4개 영역 평균이 모두 3.50점을 초과하여 전반적으로 높게 응답하셨습니다. 상대적 우선순위를 중심으로 해석해 보시기 바랍니다.';
+        } else if (allLow) {
+          responsePatternNote = '전반적 저응답 경향 확인 안내: 4개 영역 평균이 모두 2.50점 미만으로 전반적으로 낮게 응답하셨습니다. 현재 관계에서 가장 크게 느껴지는 영역부터 가볍게 살펴보시기 바랍니다.';
+        }
+      } else {
+        overallKey = ranked[0].id;
+        // 최댓값과 동점인 보조 영역 확인
+        const tiedDomains = ranked.filter(d => Math.abs(d.rawMean - maxMean) < 1e-9);
+        if (tiedDomains.length > 1) {
+          tiedSecondaryNames = tiedDomains.slice(1).map(d => d.meta.name);
+        }
+      }
+
+      const top3Ids = ranked.slice(0, 3).map(d => d.id);
+      const today = new Date();
+      const dateStr = `${today.getFullYear()}년 ${today.getMonth() + 1}월 ${today.getDate()}일`;
+
+      return {
+        dateStr,
+        targetName: currentTargetName,
+        targetRelation: currentTargetRelation,
+        domainResults,
+        ranked,
+        top3Ids,
+        delta,
+        overallKey,
+        overallType: OVERALL_TYPES[overallKey],
+        tiedSecondaryNames,
+        responsePatternNote
+      };
+    }
+
+    /*************************************************************************
+     * 6. 결과 보고서 화면 렌더링
+     *************************************************************************/
+    function renderJohariMatrix(data) {
+      const container = document.getElementById('johariMatrixContainer');
+      if (!container) return;
+
+      const dOpen = data.domainResults.open;
+      const dBlind = data.domainResults.blind;
+      const dHidden = data.domainResults.hidden;
+      const dUnknown = data.domainResults.unknown;
+
+      // 각 영역의 순위(1~4위) 계산
+      const rankMap = {};
+      data.ranked.forEach((item, idx) => {
+        rankMap[item.id] = idx + 1;
+      });
+
+      // 시각적 4분면 경계선 계산:
+      // 자기개방(A): 열린 영역이 높고 숨겨진 영역이 낮을수록 10에 가까움 (1~10 환산)
+      // 타인 피드백 수용(B): 보이지 않는 영역이 낮을수록(피드백 수용이 높을수록) 10에 가까움 (1~10 환산)
+      const disclosureRaw = ((dOpen.rawMean + (6 - dHidden.rawMean)) / 2) * 2;
+      const feedbackRaw = (6 - dBlind.rawMean) * 2;
+      const scoreA = Math.min(10, Math.max(1, Number(disclosureRaw.toFixed(1))));
+      const scoreB = Math.min(10, Math.max(1, Number(feedbackRaw.toFixed(1))));
+
+      // 모바일/인쇄에서도 텍스트가 깨지지 않도록 4분면 비율을 35%~65% 범위로 부드럽게 보정
+      const rowTopPct = Math.round(35 + ((scoreA - 1) / 9) * 30);
+      const colLeftPct = Math.round(35 + ((scoreB - 1) / 9) * 30);
+
+      const renderQuadCell = (item, badgeLabel, bgClass, borderClass, subtitleHtml) => {
+        const rank = rankMap[item.id];
+        const isTop3 = rank <= 3;
+        const rankPill = isTop3
+          ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-900 text-white">상위 ${rank}위</span>`
+          : `<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-white/80 text-slate-500 border border-slate-200">4위</span>`;
+
+        return `
+          <div class="${bgClass} ${borderClass} flex flex-col justify-between transition-all">
+            <div class="flex items-center justify-between gap-1">
+              <span class="bg-[#0D2B66] text-white text-[10px] sm:text-xs font-bold px-2.5 py-0.5">${badgeLabel}</span>
+              <div class="pr-1.5 pt-1">${rankPill}</div>
+            </div>
+            <div class="flex-1 flex flex-col items-center justify-center text-center px-2 py-3 sm:py-4">
+              <div class="text-xs sm:text-sm font-bold text-slate-900 underline underline-offset-4 mb-1">${escapeHtml(item.meta.name)}</div>
+              <p class="text-[10px] sm:text-[11px] text-slate-700 leading-snug mb-2">${subtitleHtml}</p>
+              <div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/90 border border-slate-300/80 shadow-2xs">
+                <span class="text-[11px] sm:text-xs font-bold text-slate-900">${item.displayMean}</span>
+                <span class="text-[10px] font-bold ${item.level.key === 'high' ? 'text-rose-700' : item.level.key === 'mod' ? 'text-sky-700' : 'text-slate-600'}">${item.level.label}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      };
+
+      const renderScaleTicks = (activeVal) => {
+        const rounded = Math.round(activeVal);
+        return Array.from({ length: 10 }, (_, i) => {
+          const n = i + 1;
+          const isCurrent = n === rounded;
+          return `<span class="${isCurrent ? 'bg-slate-900 text-white rounded-full w-3.5 h-3.5 flex items-center justify-center font-extrabold shadow-xs' : ''}">${n}</span>`;
+        }).join('');
+      };
+
+      container.innerHTML = `
+        <div class="rounded-2xl bg-slate-50/80 border border-slate-200/80 p-3 sm:p-4">
+          <!-- 상단 축: 내가 나를 -->
+          <div class="grid grid-cols-[44px_1fr_34px] sm:grid-cols-[58px_1fr_42px] items-end mb-1.5">
+            <div></div>
+            <div>
+              <div class="flex justify-center mb-1">
+                <span class="px-3 py-0.5 text-[11px] sm:text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded">
+                  내가 나를
+                </span>
+              </div>
+              <div class="grid gap-1" style="grid-template-columns: ${colLeftPct}% ${100 - colLeftPct}%;">
+                <div class="bg-slate-800 text-white text-[11px] sm:text-xs font-bold text-center py-1 rounded-t">알고 있다</div>
+                <div class="bg-slate-200 text-slate-700 text-[11px] sm:text-xs font-bold text-center py-1 rounded-t">모르고 있다</div>
+              </div>
+            </div>
+            <div></div>
+          </div>
+
+          <!-- 중앙: 좌측 축(자기개방 A) + 동적 2x2 4분면 + 우측 축(타인이 나를) -->
+          <div class="grid grid-cols-[44px_1fr_34px] sm:grid-cols-[58px_1fr_42px] gap-1 items-stretch">
+            <!-- 좌측: 자기개방(A) 1~10 -->
+            <div class="flex items-center justify-end gap-1 pr-0.5">
+              <div class="text-[9px] sm:text-[10px] font-bold text-slate-700 text-center leading-tight">
+                자기<br/>개방<br/>(A)<br/>
+                <span class="text-teal-700">${scoreA}</span>
+              </div>
+              <div class="johari-arrow-down w-4 sm:w-5 h-full min-h-[260px] bg-slate-400 text-white flex flex-col items-center justify-between pt-1.5 pb-4 text-[8px] sm:text-[9px] font-bold select-none">
+                ${renderScaleTicks(scoreA)}
+              </div>
+            </div>
+
+            <!-- 2x2 4분면 본체 -->
+            <div
+              class="grid border-2 border-slate-500 bg-white overflow-hidden min-h-[260px]"
+              style="grid-template-columns: ${colLeftPct}% ${100 - colLeftPct}%; grid-template-rows: ${rowTopPct}% ${100 - rowTopPct}%;"
+            >
+              ${renderQuadCell(dOpen, 'Open', 'bg-white', 'border-r border-b border-slate-400', '서로 잘 알아<br/>갈등 소지 거의 없음')}
+              ${renderQuadCell(dBlind, 'Blind', 'bg-[#E5F1DF]', 'border-b border-slate-400', '타인이 내게 말하기 꺼려<br/>갈등 잠재')}
+              ${renderQuadCell(dHidden, 'Hidden', 'bg-[#E2EEF9]', 'border-r border-slate-400', '나의 감정과 태도를 숨겨<br/>노출될까 두려움 · 갈등 잠재')}
+              ${renderQuadCell(dUnknown, 'Unknown', 'bg-[#FDF1CD]', '', '서로 모르므로 오해<br/>갈등 발생 영역')}
+            </div>
+
+            <!-- 우측: 타인이 나를 -->
+            <div class="flex items-stretch gap-0.5 pl-0.5">
+              <div class="grid gap-1 flex-1" style="grid-template-rows: ${rowTopPct}% ${100 - rowTopPct}%;">
+                <div class="bg-slate-800 text-white rounded-r flex items-center justify-center">
+                  <span class="vertical-text text-[9px] sm:text-[10px] font-bold">알고 있다</span>
+                </div>
+                <div class="bg-slate-200 text-slate-700 rounded-r flex items-center justify-center">
+                  <span class="vertical-text text-[9px] sm:text-[10px] font-bold">모르고 있다</span>
+                </div>
+              </div>
+              <div class="flex items-center">
+                <span class="vertical-text px-0.5 py-1.5 text-[9px] sm:text-[10px] font-semibold text-slate-700 bg-white border border-slate-300 rounded">타인이 나를</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 하단 축: 타인 피드백 수용(B) 1~10 -->
+          <div class="grid grid-cols-[44px_1fr_34px] sm:grid-cols-[58px_1fr_42px] mt-1.5">
+            <div></div>
+            <div>
+              <div class="johari-arrow-right w-full h-4 sm:h-5 bg-slate-400 text-white flex items-center justify-between pl-2.5 pr-4 text-[8px] sm:text-[9px] font-bold select-none">
+                ${renderScaleTicks(scoreB)}
+              </div>
+              <div class="text-center text-[10px] sm:text-xs font-bold text-slate-700 mt-1">
+                타인 피드백 수용 (B) <span class="text-teal-700 font-extrabold">${scoreB}</span> / 10
+              </div>
+            </div>
+            <div></div>
+          </div>
+
+          <p class="mt-2.5 text-[11px] text-slate-500 text-center leading-relaxed">
+            자기개방(A)과 타인 피드백 수용(B) 수준이 높아질수록 왼쪽 위 <strong>열린 영역(Open)</strong>이 넓어지고 갈등 잠재 영역이 줄어듭니다.
+          </p>
+        </div>
+      `;
+    }
+
+    function renderReport(data) {
+      // ① 요약 카드
+      document.getElementById('reportDate').textContent = `진단일: ${data.dateStr}`;
+      document.getElementById('reportTargetName').textContent = data.targetName;
+      document.getElementById('reportTargetRelation').textContent = data.targetRelation;
+
+      // 전반적 고응답/저응답 경향 확인 배지
+      const patternAlert = document.getElementById('responsePatternAlert');
+      if (data.responsePatternNote) {
+        patternAlert.textContent = data.responsePatternNote;
+        patternAlert.classList.remove('hidden');
+      } else {
+        patternAlert.classList.add('hidden');
+      }
+
+      document.getElementById('overallTypeCategory').textContent = data.overallType.category;
+      document.getElementById('overallTypeTitle').textContent = data.overallType.title;
+      document.getElementById('overallTypeSummary').textContent = data.overallType.summary;
+      document.getElementById('overallTypeDesc').textContent = data.overallType.desc;
+      document.getElementById('overallTypeStrength').textContent = data.overallType.strength;
+      document.getElementById('overallTypeCaution').textContent = data.overallType.caution;
+
+      // 동점 복합 성향 보조 태그
+      const tieBadge = document.getElementById('tieSecondaryBadge');
+      if (data.tiedSecondaryNames.length > 0) {
+        tieBadge.textContent = `복합 성향: ${data.tiedSecondaryNames.join(', ')}과 동일한 비중`;
+        tieBadge.classList.remove('hidden');
+      } else {
+        tieBadge.classList.add('hidden');
+      }
+
+      // Tell / Ask 핵심 개선 행동 포인트
+      const tellUl = document.getElementById('overallTypeTellActions');
+      tellUl.innerHTML = data.overallType.tellActions
+        .map(item => `<li class="flex items-start gap-1.5"><span class="text-teal-700 font-bold mt-0.5">•</span><span>${escapeHtml(item)}</span></li>`)
+        .join('');
+
+      const askUl = document.getElementById('overallTypeAskActions');
+      askUl.innerHTML = data.overallType.askActions
+        .map(item => `<li class="flex items-start gap-1.5"><span class="text-indigo-700 font-bold mt-0.5">•</span><span>${escapeHtml(item)}</span></li>`)
+        .join('');
+
+      // ② 조하리창 4분면 매트릭스 렌더링
+      renderJohariMatrix(data);
+
+      // ② 영역별 막대그래프 (높은 점수 순 정렬 + 상위 3개 영역 강조)
+      const barsContainer = document.getElementById('domainBarsContainer');
+      barsContainer.innerHTML = '';
+
+      data.ranked.forEach((item, index) => {
+        const rank = index + 1;
+        const isTop3 = rank <= 3;
+
+        const card = document.createElement('div');
+        card.className = isTop3
+          ? `rounded-2xl border ${item.meta.softBorder} ${item.meta.softBg} p-4 transition`
+          : 'rounded-2xl border border-slate-200 bg-slate-50/70 p-4 opacity-90 transition';
+
+        card.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <div class="flex items-center gap-2">
+              ${
+                isTop3
+                  ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-900 text-white">상위 ${rank}위</span>`
+                  : `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-200 text-slate-600">4위</span>`
+              }
+              <span class="text-sm sm:text-base font-bold text-slate-900">${escapeHtml(item.meta.name)}</span>
+              <span class="text-xs text-slate-500 hidden sm:inline">(${escapeHtml(item.meta.position)})</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-sm font-bold text-slate-900">${item.displayMean} <span class="text-xs font-normal text-slate-500">/ 5.00</span></span>
+              <span class="text-xs text-slate-400">(${item.scaledTotal}점)</span>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold border ${item.level.badgeClass}">${item.level.label}</span>
+            </div>
+          </div>
+
+          <div class="w-full h-3 bg-white/80 rounded-full overflow-hidden border border-slate-200/70">
+            <div class="h-full ${item.meta.barColor} rounded-full transition-all duration-700" style="width: ${item.percent}%"></div>
+          </div>
+
+          <div class="mt-2 flex items-center justify-between text-xs text-slate-600">
+            <span class="font-semibold ${item.meta.badgeText}">${escapeHtml(item.detail.title)}</span>
+            <span class="text-slate-400 sm:hidden">${escapeHtml(item.meta.position)}</span>
+          </div>
+        `;
+        barsContainer.appendChild(card);
+      });
+
+      // ② 영역별·수준별 상세 해석 카드 (상위 1위는 기본 펼침)
+      const detailsContainer = document.getElementById('domainDetailsContainer');
+      detailsContainer.innerHTML = '';
+
+      data.ranked.forEach((item, index) => {
+        const isFirst = index === 0;
+        const wrapper = document.createElement('div');
+        wrapper.className = 'rounded-2xl border border-slate-200 bg-white overflow-hidden';
+
+        const headerBtn = document.createElement('button');
+        headerBtn.type = 'button';
+        headerBtn.className = 'w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-slate-50 transition';
+        headerBtn.setAttribute('aria-expanded', isFirst ? 'true' : 'false');
+        headerBtn.innerHTML = `
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-xs sm:text-sm font-bold text-slate-900">${escapeHtml(item.meta.name)}</span>
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold border ${item.level.badgeClass}">${item.level.label}</span>
+            <span class="text-xs font-medium text-slate-600">${escapeHtml(item.detail.title)}</span>
+          </div>
+          <svg class="no-print w-4 h-4 text-slate-400 transition-transform duration-200 ${isFirst ? 'rotate-180' : ''}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
+        `;
+
+        const bodyDiv = document.createElement('div');
+        bodyDiv.className = `print-expand px-4 pb-4 pt-1 border-t border-slate-100 space-y-3 text-xs sm:text-sm text-slate-700 leading-relaxed ${isFirst ? '' : 'hidden'}`;
+        bodyDiv.innerHTML = `
+          <div>
+            <div class="text-xs font-bold text-slate-500 mb-1">이 수준에서 보일 수 있는 모습</div>
+            <p>${escapeHtml(item.detail.appearance)}</p>
+          </div>
+          <div>
+            <div class="text-xs font-bold text-slate-500 mb-1">상대방이 느끼는 영향</div>
+            <p>${escapeHtml(item.detail.impact)}</p>
+          </div>
+          <div>
+            <div class="text-xs font-bold text-teal-700 mb-1">대신 해 볼 행동</div>
+            <ul class="space-y-1">
+              ${item.detail.actions.map(act => `<li class="flex items-start gap-1.5"><span class="text-teal-600 font-bold">•</span><span>${escapeHtml(act)}</span></li>`).join('')}
+            </ul>
+          </div>
+        `;
+
+        headerBtn.addEventListener('click', () => {
+          const isOpen = !bodyDiv.classList.contains('hidden');
+          bodyDiv.classList.toggle('hidden');
+          headerBtn.setAttribute('aria-expanded', isOpen ? 'false' : 'true');
+          const icon = headerBtn.querySelector('svg');
+          if (icon) icon.classList.toggle('rotate-180', !isOpen);
+        });
+
+        wrapper.appendChild(headerBtn);
+        wrapper.appendChild(bodyDiv);
+        detailsContainer.appendChild(wrapper);
+      });
+    }
+
+    /*************************************************************************
+     * 7. PDF 직접 저장 및 전체 이벤트 바인딩 (현장 배포 전용)
+     *************************************************************************/
+    async function downloadReportPdf() {
+      const pdfArea = document.getElementById('reportPdfArea');
+      const btn = document.getElementById('printPdfBtn');
+      const btnText = document.getElementById('printPdfBtnText');
+
+      if (!pdfArea) return;
+
+      // 오프라인 등으로 html2pdf 라이브러리가 로드되지 않은 경우 기본 인쇄 창으로 대체
+      if (typeof window.html2pdf !== 'function') {
+        showToast('PDF 라이브러리를 불러오지 못해 인쇄 창으로 연결합니다.');
+        window.print();
+        return;
+      }
+
+      // PDF 생성 중 접혀 있는 상세 해석 아코디언을 모두 펼치고, 불필요한 안내 UI 숨김
+      const hiddenAccordions = [];
+      pdfArea.querySelectorAll('.print-expand.hidden').forEach(el => {
+        hiddenAccordions.push(el);
+        el.classList.remove('hidden');
+      });
+
+      const hiddenNoPrintEls = [];
+      pdfArea.querySelectorAll('.no-print').forEach(el => {
+        hiddenNoPrintEls.push({ el, prevDisplay: el.style.display });
+        el.style.display = 'none';
+      });
+
+      if (btn) btn.disabled = true;
+      if (btnText) btnText.textContent = 'PDF 파일 생성 중...';
+
+      try {
+        const now = new Date();
+        const ymd = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`;
+        const safeTarget = (currentTargetName || '대상자').replace(/[\\/:*?"<>|\s]+/g, '_');
+        const filename = `조하리창_진단보고서_${safeTarget}_${ymd}.pdf`;
+
+        const options = {
+          margin: [10, 10, 10, 10],
+          filename,
+          image: { type: 'jpeg', quality: 0.96 },
+          html2canvas: {
+            scale: 2,
+            useCORS: true,
+            backgroundColor: '#F8F7F4',
+            scrollY: 0
+          },
+          jsPDF: {
+            unit: 'mm',
+            format: 'a4',
+            orientation: 'portrait'
+          },
+          pagebreak: {
+            mode: ['css', 'legacy'],
+            avoid: ['.print-card']
+          }
+        };
+
+        await window.html2pdf().set(options).from(pdfArea).save();
+        showToast('보고서 PDF 파일이 저장되었습니다.');
+      } catch (err) {
+        console.error('PDF 생성 오류:', err);
+        showToast('PDF 파일 생성에 실패해 브라우저 인쇄 창을 엽니다.');
+        window.print();
+      } finally {
+        // 원래 화면 상태 복원
+        hiddenAccordions.forEach(el => el.classList.add('hidden'));
+        hiddenNoPrintEls.forEach(({ el, prevDisplay }) => {
+          el.style.display = prevDisplay;
+        });
+        if (btn) btn.disabled = false;
+        if (btnText) btnText.textContent = '보고서 PDF로 저장';
+      }
+    }
+
+    function restartApp() {
+      answers = {};
+      currentIdx = 0;
+      latestReportData = null;
+      switchScreen('screen-start');
+    }
+
+    function initApp() {
+      // 나와의 관계 빠른 선택 칩 (이벤트 위임)
+      const chipsWrap = document.getElementById('relationQuickChips');
+      const relationInput = document.getElementById('targetRelationInput');
+
+      if (chipsWrap && relationInput) {
+        chipsWrap.addEventListener('click', (e) => {
+          const btn = e.target.closest('.relation-chip');
+          if (!btn) return;
+          const rel = btn.getAttribute('data-relation') || '';
+          relationInput.value = rel;
+          syncRelationChips(rel);
+        });
+
+        relationInput.addEventListener('input', (e) => {
+          syncRelationChips(e.target.value);
+        });
+      }
+
+      // 진단 흐름 버튼
+      document.getElementById('startBtn')?.addEventListener('click', startDiagnosis);
+      document.getElementById('prevBtn')?.addEventListener('click', goPrevQuestion);
+      document.getElementById('printPdfBtn')?.addEventListener('click', downloadReportPdf);
+      document.getElementById('fallbackPrintBtn')?.addEventListener('click', () => window.print());
+      document.getElementById('restartBtn')?.addEventListener('click', restartApp);
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
