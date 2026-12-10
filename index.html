@@ -97,7 +97,7 @@
     }
 
     /* PDF 생성 시 명시적 페이지 분리 및 잘림 방지 */
-    .pdf-page-break {
+    .html2pdf__page-break {
       height: 0;
       margin: 0;
       padding: 0;
@@ -107,6 +107,31 @@
     .pdf-avoid-break {
       break-inside: avoid;
       page-break-inside: avoid;
+    }
+
+    /* PDF 저장 실행 중 A4 1페이지 독립 규격 강제 (앞·뒷페이지 내용 연결 방지) */
+    .pdf-exporting .pdf-hide {
+      display: none !important;
+    }
+    .pdf-exporting .pdf-sheet {
+      min-height: 985px !important;
+      display: flex !important;
+      flex-direction: column !important;
+      justify-content: space-between !important;
+      padding: 22px 24px !important;
+      margin: 0 !important;
+      box-sizing: border-box !important;
+      box-shadow: none !important;
+    }
+    .pdf-exporting .pdf-sheet-body {
+      flex: 1 1 auto;
+    }
+    .pdf-exporting .detail-body {
+      padding-top: 8px !important;
+      padding-bottom: 10px !important;
+    }
+    .pdf-exporting .detail-body.space-y-3 > :not([hidden]) ~ :not([hidden]) {
+      margin-top: 0.45rem !important;
     }
 
     /* 조하리창 4분면 매트릭스 전용 스타일 */
@@ -437,146 +462,186 @@
       <div id="reportPdfArea" class="space-y-6 w-full max-w-full mx-auto box-border">
 
       <!-- ① SECTION 01: 종합 진단 요약 카드 (PDF 1페이지) -->
-      <article class="print-card pdf-avoid-break w-full box-border bg-white rounded-3xl border border-line shadow-sm p-6 sm:p-8">
-        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-slate-100">
-          <div>
-            <span class="block text-[11px] font-bold tracking-wider uppercase text-teal-700 mb-0.5">SECTION 01 · 종합 요약</span>
-            <span class="text-sm sm:text-base font-bold text-slate-900">
-              1:1 업무 관계 조하리창 진단 보고서
-            </span>
-          </div>
-          <span id="reportDate" class="text-xs font-medium text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full"></span>
-        </div>
-
-        <!-- 1:1 진단 대상자 및 관계 요약 바 -->
-        <div class="mb-5 rounded-2xl bg-teal-50/70 border border-teal-200/80 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-2 text-xs sm:text-sm">
-            <span class="font-bold text-teal-800">진단 대상</span>
-            <span id="reportTargetName" class="font-bold text-slate-900"></span>
-          </div>
-          <div class="flex items-center gap-2 text-xs sm:text-sm">
-            <span class="font-bold text-teal-800">나와의 관계</span>
-            <span id="reportTargetRelation" class="px-2.5 py-0.5 rounded-full bg-white border border-teal-200 font-bold text-teal-900 text-xs"></span>
-          </div>
-        </div>
-
-        <!-- 전반적 고응답/저응답 경향 확인 배지 (해당 시 노출) -->
-        <div id="responsePatternAlert" class="hidden mb-4 rounded-2xl bg-amber-50 border border-amber-200 px-4 py-3 text-xs sm:text-sm text-amber-900 leading-relaxed"></div>
-
-        <!-- 전체 결과 유형 -->
-        <div class="mb-5">
-          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-slate-900 text-white mb-2.5">
-            <span id="overallTypeCategory">전체 결과 유형</span>
-          </div>
-          <h1 id="overallTypeTitle" class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight mb-2"></h1>
-          <!-- 동점 복합 성향 보조 태그 (해당 시 노출) -->
-          <div id="tieSecondaryBadge" class="hidden inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 mb-3"></div>
-          <p id="overallTypeSummary" class="text-sm sm:text-base font-medium text-slate-700 leading-relaxed"></p>
-        </div>
-
-        <!-- 유형 상세 설명 (특징 / 강점 / 주의할 점 / Tell & Ask 행동 포인트) -->
-        <div class="rounded-2xl bg-slate-50 border border-slate-200/70 p-4 sm:p-5 space-y-4">
-          <p id="overallTypeDesc" class="text-xs sm:text-sm text-slate-700 leading-relaxed"></p>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-0.5">
-            <div class="rounded-xl bg-white border border-slate-200/70 p-3.5">
-              <div class="text-xs font-bold text-teal-700 mb-1">강점</div>
-              <p id="overallTypeStrength" class="text-xs sm:text-sm text-slate-700 leading-relaxed"></p>
+      <article class="print-card pdf-sheet pdf-avoid-break w-full box-border bg-white rounded-3xl border border-line shadow-sm p-6 sm:p-8">
+        <div class="pdf-sheet-body">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-slate-100">
+            <div>
+              <span class="block text-[11px] font-bold tracking-wider uppercase text-teal-700 mb-0.5">SECTION 01 · 종합 요약</span>
+              <span class="text-sm sm:text-base font-bold text-slate-900">
+                1:1 업무 관계 조하리창 진단 보고서
+              </span>
             </div>
-            <div class="rounded-xl bg-white border border-slate-200/70 p-3.5">
-              <div class="text-xs font-bold text-amber-700 mb-1">주의할 점</div>
-              <p id="overallTypeCaution" class="text-xs sm:text-sm text-slate-700 leading-relaxed"></p>
+            <span id="reportDate" class="text-xs font-medium text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full"></span>
+          </div>
+
+          <!-- 1:1 진단 대상자 및 관계 요약 바 -->
+          <div class="mb-5 rounded-2xl bg-teal-50/70 border border-teal-200/80 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 text-xs sm:text-sm">
+              <span class="font-bold text-teal-800">진단 대상</span>
+              <span id="reportTargetName" class="font-bold text-slate-900"></span>
+            </div>
+            <div class="flex items-center gap-2 text-xs sm:text-sm">
+              <span class="font-bold text-teal-800">나와의 관계</span>
+              <span id="reportTargetRelation" class="px-2.5 py-0.5 rounded-full bg-white border border-teal-200 font-bold text-teal-900 text-xs"></span>
             </div>
           </div>
 
-          <div class="pt-0.5">
-            <div class="text-xs font-bold text-slate-800 mb-2.5">갈등 관리를 위한 핵심 개선 행동 포인트</div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <!-- 먼저 오픈(Tell)하면 좋은 부분 -->
-              <div class="rounded-xl bg-teal-50/70 border border-teal-200/80 p-3.5">
-                <div class="flex items-center gap-1.5 mb-2">
-                  <span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-teal-600 text-white">Tell</span>
-                  <span class="text-xs font-bold text-teal-900">먼저 오픈하면 좋은 부분</span>
-                </div>
-                <ul id="overallTypeTellActions" class="space-y-1.5 text-xs sm:text-sm text-slate-700 leading-relaxed"></ul>
+          <!-- 전반적 고응답/저응답 경향 확인 배지 (해당 시 노출) -->
+          <div id="responsePatternAlert" class="hidden mb-4 rounded-2xl bg-amber-50 border border-amber-200 px-4 py-3 text-xs sm:text-sm text-amber-900 leading-relaxed"></div>
+
+          <!-- 전체 결과 유형 -->
+          <div class="mb-5">
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-slate-900 text-white mb-2.5">
+              <span id="overallTypeCategory">전체 결과 유형</span>
+            </div>
+            <h1 id="overallTypeTitle" class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight mb-2"></h1>
+            <!-- 동점 복합 성향 보조 태그 (해당 시 노출) -->
+            <div id="tieSecondaryBadge" class="hidden inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 mb-3"></div>
+            <p id="overallTypeSummary" class="text-sm sm:text-base font-medium text-slate-700 leading-relaxed"></p>
+          </div>
+
+          <!-- 유형 상세 설명 (특징 / 강점 / 주의할 점 / Tell & Ask 행동 포인트) -->
+          <div class="rounded-2xl bg-slate-50 border border-slate-200/70 p-4 sm:p-5 space-y-4">
+            <p id="overallTypeDesc" class="text-xs sm:text-sm text-slate-700 leading-relaxed"></p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-0.5">
+              <div class="rounded-xl bg-white border border-slate-200/70 p-3.5">
+                <div class="text-xs font-bold text-teal-700 mb-1">강점</div>
+                <p id="overallTypeStrength" class="text-xs sm:text-sm text-slate-700 leading-relaxed"></p>
               </div>
-
-              <!-- 상대방에게 물어보면(Ask) 좋은 부분 -->
-              <div class="rounded-xl bg-indigo-50/70 border border-indigo-200/80 p-3.5">
-                <div class="flex items-center gap-1.5 mb-2">
-                  <span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-indigo-600 text-white">Ask</span>
-                  <span class="text-xs font-bold text-indigo-900">상대방에게 물어보면 좋은 부분</span>
-                </div>
-                <ul id="overallTypeAskActions" class="space-y-1.5 text-xs sm:text-sm text-slate-700 leading-relaxed"></ul>
+              <div class="rounded-xl bg-white border border-slate-200/70 p-3.5">
+                <div class="text-xs font-bold text-amber-700 mb-1">주의할 점</div>
+                <p id="overallTypeCaution" class="text-xs sm:text-sm text-slate-700 leading-relaxed"></p>
               </div>
             </div>
+
+            <div class="pt-0.5">
+              <div class="text-xs font-bold text-slate-800 mb-2.5">갈등 관리를 위한 핵심 개선 행동 포인트</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <!-- 먼저 오픈(Tell)하면 좋은 부분 -->
+                <div class="rounded-xl bg-teal-50/70 border border-teal-200/80 p-3.5">
+                  <div class="flex items-center gap-1.5 mb-2">
+                    <span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-teal-600 text-white">Tell</span>
+                    <span class="text-xs font-bold text-teal-900">먼저 오픈하면 좋은 부분</span>
+                  </div>
+                  <ul id="overallTypeTellActions" class="space-y-1.5 text-xs sm:text-sm text-slate-700 leading-relaxed"></ul>
+                </div>
+
+                <!-- 상대방에게 물어보면(Ask) 좋은 부분 -->
+                <div class="rounded-xl bg-indigo-50/70 border border-indigo-200/80 p-3.5">
+                  <div class="flex items-center gap-1.5 mb-2">
+                    <span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-indigo-600 text-white">Ask</span>
+                    <span class="text-xs font-bold text-indigo-900">상대방에게 물어보면 좋은 부분</span>
+                  </div>
+                  <ul id="overallTypeAskActions" class="space-y-1.5 text-xs sm:text-sm text-slate-700 leading-relaxed"></ul>
+                </div>
+              </div>
+            </div>
           </div>
+        </div>
+
+        <!-- 1페이지 하단 페이지 번호 -->
+        <div class="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
+          <span>1:1 업무 관계 조하리창 진단 보고서</span>
+          <span class="font-bold text-slate-600">- 1 / 4 -</span>
         </div>
       </article>
 
-      <!-- PDF 페이지 분리: Section 01과 Section 02가 한 페이지에 겹치지 않도록 분리 -->
-      <div class="pdf-page-break" aria-hidden="true"></div>
+      <!-- PDF 페이지 분리: 1페이지와 2페이지 완전 분리 -->
+      <div class="html2pdf__page-break" aria-hidden="true"></div>
 
       <!-- ② SECTION 02: 영역별 진단 결과 (4분면 매트릭스 + 4개 영역 점수 막대그래프, PDF 2페이지) -->
-      <article class="print-card pdf-avoid-break w-full box-border bg-white rounded-3xl border border-line shadow-sm p-6 sm:p-8">
-        <div class="flex flex-wrap items-end justify-between gap-2 pb-4 mb-5 border-b border-slate-100">
-          <div>
-            <span class="block text-[11px] font-bold tracking-wider uppercase text-teal-700 mb-0.5">SECTION 02</span>
-            <h2 class="text-lg sm:text-xl font-bold text-slate-900">영역별 진단 결과</h2>
+      <article class="print-card pdf-sheet pdf-avoid-break w-full box-border bg-white rounded-3xl border border-line shadow-sm p-6 sm:p-8">
+        <div class="pdf-sheet-body">
+          <div class="flex flex-wrap items-end justify-between gap-2 pb-4 mb-5 border-b border-slate-100">
+            <div>
+              <span class="block text-[11px] font-bold tracking-wider uppercase text-teal-700 mb-0.5">SECTION 02 · 영역별 진단 결과</span>
+              <h2 class="text-lg sm:text-xl font-bold text-slate-900">4분면 현황 및 영역별 점수</h2>
+            </div>
+            <span class="text-xs text-slate-500">상위 3개 영역 강조</span>
           </div>
-          <span class="text-xs text-slate-500">4분면 현황 및 상위 3개 영역 강조</span>
+
+          <!-- 조하리창 4분면 시각화 (진단 결과 반영) -->
+          <div id="johariMatrixContainer" class="mb-4">
+            <!-- JS에서 4분면 매트릭스 렌더링 -->
+          </div>
+
+          <!-- 4개 영역 막대그래프 목록 -->
+          <div id="domainBarsContainer" class="space-y-2.5">
+            <!-- JS에서 렌더링 -->
+          </div>
         </div>
 
-        <!-- 조하리창 4분면 시각화 (진단 결과 반영) -->
-        <div id="johariMatrixContainer" class="mb-5">
-          <!-- JS에서 4분면 매트릭스 렌더링 -->
-        </div>
-
-        <!-- 4개 영역 막대그래프 목록 -->
-        <div id="domainBarsContainer" class="space-y-3">
-          <!-- JS에서 렌더링 -->
+        <!-- 2페이지 하단 페이지 번호 -->
+        <div class="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
+          <span>1:1 업무 관계 조하리창 진단 보고서</span>
+          <span class="font-bold text-slate-600">- 2 / 4 -</span>
         </div>
       </article>
 
-      <!-- PDF 페이지 분리: 상세 해석 및 유의사항을 다음 페이지 상단에서 깔끔하게 시작 -->
-      <div class="pdf-page-break" aria-hidden="true"></div>
+      <!-- PDF 페이지 분리: 2페이지와 3페이지 완전 분리 -->
+      <div class="html2pdf__page-break" aria-hidden="true"></div>
 
       <!-- ③ SECTION 03 (1/2): 영역별 · 수준별 상세 해석 상위 1·2위 (PDF 3페이지) -->
-      <article class="print-card w-full box-border bg-white rounded-3xl border border-line shadow-sm p-6 sm:p-8">
-        <div class="flex flex-wrap items-end justify-between gap-2 pb-4 mb-4 border-b border-slate-100">
-          <div>
-            <span class="block text-[11px] font-bold tracking-wider uppercase text-teal-700 mb-0.5">SECTION 03</span>
-            <h2 class="text-lg sm:text-xl font-bold text-slate-900">영역별 · 수준별 상세 해석</h2>
+      <article class="print-card pdf-sheet w-full box-border bg-white rounded-3xl border border-line shadow-sm p-6 sm:p-8">
+        <div class="pdf-sheet-body">
+          <div class="flex flex-wrap items-end justify-between gap-2 pb-4 mb-4 border-b border-slate-100">
+            <div>
+              <span class="block text-[11px] font-bold tracking-wider uppercase text-teal-700 mb-0.5">SECTION 03 · 상세 해석 (1/2)</span>
+              <h2 class="text-lg sm:text-xl font-bold text-slate-900">영역별 · 수준별 상세 해석</h2>
+            </div>
+            <span class="no-print pdf-hide text-xs text-slate-400">각 영역을 눌러 펼쳐보세요</span>
           </div>
-          <span class="no-print text-xs text-slate-400">각 영역을 눌러 펼쳐보세요</span>
+
+          <div id="domainDetailsContainer" class="space-y-3">
+            <!-- JS에서 상위 1·2위 영역 상세 카드 렌더링 -->
+          </div>
         </div>
 
-        <div id="domainDetailsContainer" class="space-y-3">
-          <!-- JS에서 상위 1·2위 영역 상세 카드 렌더링 -->
-        </div>
-      </article>
-
-      <!-- PDF 페이지 분리: 상세 해석 3·4위 및 유의사항을 다음 페이지로 분리 (PDF 4페이지) -->
-      <div class="pdf-page-break" aria-hidden="true"></div>
-
-      <!-- ③ SECTION 03 (2/2): 영역별 · 수준별 상세 해석 3·4위 (PDF 4페이지 상단) -->
-      <article class="print-card w-full box-border bg-white rounded-3xl border border-line shadow-sm p-6 sm:p-8">
-        <div id="domainDetailsContainerPart2" class="space-y-3">
-          <!-- JS에서 3·4위 영역 상세 카드 렌더링 -->
+        <!-- 3페이지 하단 페이지 번호 -->
+        <div class="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
+          <span>1:1 업무 관계 조하리창 진단 보고서</span>
+          <span class="font-bold text-slate-600">- 3 / 4 -</span>
         </div>
       </article>
 
-      <!-- ④ 해석할 때 유의할 점 (보고서 1.4절 근거의 한계 요약) -->
-      <article class="print-card pdf-avoid-break w-full box-border bg-slate-100/80 rounded-3xl border border-slate-200/80 p-5 sm:p-6">
-        <h2 class="text-sm font-bold text-slate-800 mb-2 flex items-center gap-1.5">
-          <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
-          </svg>
-          <span>해석할 때 유의할 점</span>
-        </h2>
-        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-          본 진단은 고정된 성격 판정이 아니라 현재 특정 업무 상대방과의 소통·갈등 관리 경향을 점검하는 자기 성찰 도구입니다. 단독 자기보고 방식의 특성상 스스로 인지하기 어려운 '보이지 않는 영역'과 '미지의 영역'은 상대방이 보는 실제 모습과 차이가 있을 수 있으며, 표준 규준 검증 전 초기 설계 기준을 따르므로 신뢰하는 동료나 상대방의 피드백과 함께 참고하시기 바랍니다.
-        </p>
+      <!-- PDF 페이지 분리: 3페이지와 4페이지 완전 분리 -->
+      <div class="html2pdf__page-break" aria-hidden="true"></div>
+
+      <!-- ④ SECTION 03 (2/2): 영역별 · 수준별 상세 해석 3·4위 + 유의사항 (PDF 4페이지) -->
+      <article class="print-card pdf-sheet w-full box-border bg-white rounded-3xl border border-line shadow-sm p-6 sm:p-8">
+        <div class="pdf-sheet-body">
+          <div class="flex flex-wrap items-end justify-between gap-2 pb-4 mb-4 border-b border-slate-100">
+            <div>
+              <span class="block text-[11px] font-bold tracking-wider uppercase text-teal-700 mb-0.5">SECTION 03 · 상세 해석 (2/2)</span>
+              <h2 class="text-lg sm:text-xl font-bold text-slate-900">영역별 · 수준별 상세 해석 및 유의사항</h2>
+            </div>
+            <span class="text-xs text-slate-400">3위 · 4위 영역</span>
+          </div>
+
+          <div id="domainDetailsContainerPart2" class="space-y-3 mb-4">
+            <!-- JS에서 3·4위 영역 상세 카드 렌더링 -->
+          </div>
+
+          <!-- 해석할 때 유의할 점 (보고서 1.4절 근거의 한계 요약) -->
+          <div class="pdf-avoid-break w-full box-border bg-slate-100/80 rounded-2xl border border-slate-200/80 p-4">
+            <h3 class="text-xs sm:text-sm font-bold text-slate-800 mb-1.5 flex items-center gap-1.5">
+              <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+              </svg>
+              <span>해석할 때 유의할 점</span>
+            </h3>
+            <p class="text-[11px] sm:text-xs text-slate-600 leading-relaxed">
+              본 진단은 고정된 성격 판정이 아니라 현재 특정 업무 상대방과의 소통·갈등 관리 경향을 점검하는 자기 성찰 도구입니다. 단독 자기보고 방식의 특성상 스스로 인지하기 어려운 '보이지 않는 영역'과 '미지의 영역'은 상대방이 보는 실제 모습과 차이가 있을 수 있으며, 표준 규준 검증 전 초기 설계 기준을 따르므로 신뢰하는 동료나 상대방의 피드백과 함께 참고하시기 바랍니다.
+            </p>
+          </div>
+        </div>
+
+        <!-- 4페이지 하단 페이지 번호 -->
+        <div class="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
+          <span>1:1 업무 관계 조하리창 진단 보고서</span>
+          <span class="font-bold text-slate-600">- 4 / 4 -</span>
+        </div>
       </article>
 
       </div>
@@ -1602,6 +1667,7 @@
       const prevPdfAreaStyle = pdfArea.getAttribute('style') || '';
 
       const restoreLayout = () => {
+        pdfArea.classList.remove('pdf-exporting');
         pdfArea.setAttribute('style', prevPdfAreaStyle);
         previouslyHiddenBodies.forEach(body => body.classList.add('hidden'));
         pdfArea.querySelectorAll('.chevron-icon').forEach(icon => icon.classList.remove('hidden'));
@@ -1613,16 +1679,17 @@
           if (btn) btn.disabled = true;
           if (btnText) btnText.textContent = 'PDF 파일 생성 중...';
 
-          // A4 인쇄 영역(좌우 12mm 여백 제외 186mm ≈ 703px) 안에 외곽 테두리가 정중앙 배치되도록 폭 고정
+          // PDF 전용 레이아웃 활성화: 각 페이지 카드가 앞·뒷페이지와 섞이지 않고 4페이지로 정확히 분할되도록 고정
+          pdfArea.classList.add('pdf-exporting');
           pdfArea.style.width = '676px';
           pdfArea.style.maxWidth = '676px';
           pdfArea.style.margin = '0 auto';
-          pdfArea.style.padding = '4px 8px';
+          pdfArea.style.padding = '0';
           pdfArea.style.boxSizing = 'border-box';
           pdfArea.style.backgroundColor = '#FFFFFF';
 
           const opt = {
-            margin: [10, 12, 10, 12],
+            margin: [8, 10, 8, 10],
             filename,
             image: { type: 'jpeg', quality: 0.96 },
             html2canvas: {
@@ -1642,8 +1709,7 @@
             },
             pagebreak: {
               mode: ['css', 'legacy'],
-              before: '.pdf-page-break',
-              avoid: '.pdf-avoid-break'
+              before: '.html2pdf__page-break'
             }
           };
 
