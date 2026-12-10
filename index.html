@@ -109,29 +109,65 @@
       page-break-inside: avoid;
     }
 
-    /* PDF 저장 실행 중 A4 1페이지 독립 규격 강제 (앞·뒷페이지 내용 연결 방지) */
+    /* 결과 보고서 문단 양끝 맞춤 */
+    .report-justify {
+      text-align: justify;
+      text-justify: inter-word;
+      word-break: normal;
+      overflow-wrap: break-word;
+    }
+
+    /* 화면 표시 시 페이지 분할 더미 요소 여백 제거 */
+    #reportPdfArea > .html2pdf__page-break {
+      margin-top: 0 !important;
+      height: 0 !important;
+    }
+
+    /* PDF 저장 실행 중 A4 1페이지 독립 규격 강제 (2페이지 상단 공백 제거 및 4/4 페이지 번호 보존) */
+    .pdf-exporting > :not([hidden]) ~ :not([hidden]) {
+      margin-top: 0 !important;
+    }
     .pdf-exporting .pdf-hide {
       display: none !important;
     }
     .pdf-exporting .pdf-sheet {
-      min-height: 985px !important;
+      height: 988px !important;
+      min-height: 988px !important;
+      max-height: 988px !important;
       display: flex !important;
       flex-direction: column !important;
       justify-content: space-between !important;
-      padding: 22px 24px !important;
+      padding: 18px 22px !important;
       margin: 0 !important;
       box-sizing: border-box !important;
       box-shadow: none !important;
+      overflow: hidden !important;
     }
     .pdf-exporting .pdf-sheet-body {
       flex: 1 1 auto;
+      overflow: hidden;
     }
     .pdf-exporting .detail-body {
-      padding-top: 8px !important;
-      padding-bottom: 10px !important;
+      padding-top: 6px !important;
+      padding-bottom: 8px !important;
+      font-size: 12px !important;
+      line-height: 1.5 !important;
     }
     .pdf-exporting .detail-body.space-y-3 > :not([hidden]) ~ :not([hidden]) {
-      margin-top: 0.45rem !important;
+      margin-top: 0.35rem !important;
+    }
+    .pdf-exporting .detail-body p,
+    .pdf-exporting .detail-body li {
+      font-size: 11.5px !important;
+      line-height: 1.48 !important;
+    }
+    .pdf-exporting .pdf-notice-box {
+      padding: 10px 12px !important;
+      margin-top: 8px !important;
+    }
+    .pdf-exporting .pdf-notice-box p {
+      font-size: 10.5px !important;
+      line-height: 1.42 !important;
     }
 
     /* 조하리창 4분면 매트릭스 전용 스타일 */
@@ -487,7 +523,7 @@
           </div>
 
           <!-- 전반적 고응답/저응답 경향 확인 배지 (해당 시 노출) -->
-          <div id="responsePatternAlert" class="hidden mb-4 rounded-2xl bg-amber-50 border border-amber-200 px-4 py-3 text-xs sm:text-sm text-amber-900 leading-relaxed"></div>
+          <div id="responsePatternAlert" class="report-justify hidden mb-4 rounded-2xl bg-amber-50 border border-amber-200 px-4 py-3 text-xs sm:text-sm text-amber-900 leading-relaxed"></div>
 
           <!-- 전체 결과 유형 -->
           <div class="mb-5">
@@ -497,21 +533,21 @@
             <h1 id="overallTypeTitle" class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight mb-2"></h1>
             <!-- 동점 복합 성향 보조 태그 (해당 시 노출) -->
             <div id="tieSecondaryBadge" class="hidden inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 mb-3"></div>
-            <p id="overallTypeSummary" class="text-sm sm:text-base font-medium text-slate-700 leading-relaxed"></p>
+            <p id="overallTypeSummary" class="report-justify text-sm sm:text-base font-medium text-slate-700 leading-relaxed"></p>
           </div>
 
           <!-- 유형 상세 설명 (특징 / 강점 / 주의할 점 / Tell & Ask 행동 포인트) -->
           <div class="rounded-2xl bg-slate-50 border border-slate-200/70 p-4 sm:p-5 space-y-4">
-            <p id="overallTypeDesc" class="text-xs sm:text-sm text-slate-700 leading-relaxed"></p>
+            <p id="overallTypeDesc" class="report-justify text-xs sm:text-sm text-slate-700 leading-relaxed"></p>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-0.5">
               <div class="rounded-xl bg-white border border-slate-200/70 p-3.5">
                 <div class="text-xs font-bold text-teal-700 mb-1">강점</div>
-                <p id="overallTypeStrength" class="text-xs sm:text-sm text-slate-700 leading-relaxed"></p>
+                <p id="overallTypeStrength" class="report-justify text-xs sm:text-sm text-slate-700 leading-relaxed"></p>
               </div>
               <div class="rounded-xl bg-white border border-slate-200/70 p-3.5">
                 <div class="text-xs font-bold text-amber-700 mb-1">주의할 점</div>
-                <p id="overallTypeCaution" class="text-xs sm:text-sm text-slate-700 leading-relaxed"></p>
+                <p id="overallTypeCaution" class="report-justify text-xs sm:text-sm text-slate-700 leading-relaxed"></p>
               </div>
             </div>
 
@@ -624,14 +660,14 @@
           </div>
 
           <!-- 해석할 때 유의할 점 (보고서 1.4절 근거의 한계 요약) -->
-          <div class="pdf-avoid-break w-full box-border bg-slate-100/80 rounded-2xl border border-slate-200/80 p-4">
+          <div class="pdf-avoid-break pdf-notice-box w-full box-border bg-slate-100/80 rounded-2xl border border-slate-200/80 p-4">
             <h3 class="text-xs sm:text-sm font-bold text-slate-800 mb-1.5 flex items-center gap-1.5">
               <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
               </svg>
               <span>해석할 때 유의할 점</span>
             </h3>
-            <p class="text-[11px] sm:text-xs text-slate-600 leading-relaxed">
+            <p class="report-justify text-[11px] sm:text-xs text-slate-600 leading-relaxed">
               본 진단은 고정된 성격 판정이 아니라 현재 특정 업무 상대방과의 소통·갈등 관리 경향을 점검하는 자기 성찰 도구입니다. 단독 자기보고 방식의 특성상 스스로 인지하기 어려운 '보이지 않는 영역'과 '미지의 영역'은 상대방이 보는 실제 모습과 차이가 있을 수 있으며, 표준 규준 검증 전 초기 설계 기준을 따르므로 신뢰하는 동료나 상대방의 피드백과 함께 참고하시기 바랍니다.
             </p>
           </div>
@@ -1487,7 +1523,7 @@
           li.className = 'flex items-start gap-2';
           li.innerHTML = `
             <span class="w-1.5 h-1.5 rounded-full bg-teal-600 mt-2 shrink-0"></span>
-            <span>${escapeHtml(action)}</span>
+            <span class="report-justify">${escapeHtml(action)}</span>
           `;
           tellList.appendChild(li);
         });
@@ -1502,70 +1538,12 @@
           li.className = 'flex items-start gap-2';
           li.innerHTML = `
             <span class="w-1.5 h-1.5 rounded-full bg-indigo-600 mt-2 shrink-0"></span>
-            <span>${escapeHtml(action)}</span>
+            <span class="report-justify">${escapeHtml(action)}</span>
           `;
           askList.appendChild(li);
         });
       }
-
-      // 4분면 시각화
-      renderJohariMatrix(data);
-
-      // 영역별 막대그래프 (순위순 출력, 상위 3개 영역 강조)
-      const barsContainer = document.getElementById('domainBarsContainer');
-      if (barsContainer) {
-        barsContainer.innerHTML = '';
-
-        data.ranked.forEach((item, index) => {
-          const isTop3 = index < 3;
-          const rankLabel = isTop3 ? `상위 ${index + 1}위` : '4위';
-
-          const card = document.createElement('div');
-          card.className = isTop3
-            ? `pdf-avoid-break rounded-2xl border ${item.meta.softBorder} ${item.meta.softBg}/60 p-3.5 transition`
-            : 'pdf-avoid-break rounded-2xl border border-slate-200/80 bg-slate-50/50 p-3.5 opacity-90 transition';
-
-          card.innerHTML = `
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-              <div class="flex items-center gap-2">
-                <span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${
-                  isTop3 ? 'bg-slate-900 text-white' : 'bg-slate-200 text-slate-600'
-                }">${rankLabel}</span>
-                <span class="text-sm sm:text-base font-bold text-slate-900">${escapeHtml(item.meta.name)}</span>
-                <span class="text-xs text-slate-400 hidden sm:inline">(${escapeHtml(item.meta.position)})</span>
-              </div>
-
-              <div class="flex items-center gap-2">
-                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold border ${item.level.badgeClass}">
-                  ${escapeHtml(item.level.label)}
-                </span>
-                <span class="text-sm font-bold text-slate-900 tabular-nums">
-                  ${item.displayMean} <span class="text-xs font-normal text-slate-400">/ 5.00</span>
-                </span>
-              </div>
-            </div>
-
-            <!-- 가로 막대그래프 -->
-            <div class="w-full h-3 bg-white rounded-full overflow-hidden border border-slate-200/70 mb-1.5">
-              <div class="h-full ${item.meta.barColor} rounded-full transition-all duration-500" style="width: ${item.percent}%"></div>
-            </div>
-
-            <div class="flex items-center justify-between text-xs text-slate-500">
-              <span>${escapeHtml(item.detail.title)}</span>
-              <span>환산 총점 ${item.scaledTotal}점 / 20점</span>
-            </div>
-          `;
-
-          barsContainer.appendChild(card);
-        });
-      }
-
-      // 영역별·수준별 상세 해석 아코디언 카드 (1·2위 / 3·4위 분리 배치로 페이지 잘림 방지)
-      const detailsContainer = document.getElementById('domainDetailsContainer');
-      const detailsContainerPart2 = document.getElementById('domainDetailsContainerPart2');
-      if (detailsContainer) detailsContainer.innerHTML = '';
-      if (detailsContainerPart2) detailsContainerPart2.innerHTML = '';
-
+// ... existing code ... -->
       if (detailsContainer) {
         data.ranked.forEach((item, index) => {
           const isFirst = index === 0;
@@ -1573,7 +1551,7 @@
           wrapper.className = 'pdf-avoid-break rounded-2xl border border-slate-200 bg-white overflow-hidden';
 
           const actionsHtml = item.detail.actions
-            .map(act => `<li class="flex items-start gap-2"><span class="w-1.5 h-1.5 rounded-full bg-slate-700 mt-2 shrink-0"></span><span>${escapeHtml(act)}</span></li>`)
+            .map(act => `<li class="flex items-start gap-2"><span class="w-1.5 h-1.5 rounded-full bg-slate-700 mt-2 shrink-0"></span><span class="report-justify">${escapeHtml(act)}</span></li>`)
             .join('');
 
           wrapper.innerHTML = `
@@ -1595,11 +1573,11 @@
             <div class="detail-body print-expand px-4 pb-4 pt-1 border-t border-slate-100 space-y-3 ${isFirst ? '' : 'hidden'}">
               <div>
                 <div class="text-xs font-bold text-slate-500 mb-1">이 수준에서 보일 수 있는 모습</div>
-                <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">${escapeHtml(item.detail.appearance)}</p>
+                <p class="report-justify text-xs sm:text-sm text-slate-700 leading-relaxed">${escapeHtml(item.detail.appearance)}</p>
               </div>
               <div>
                 <div class="text-xs font-bold text-slate-500 mb-1">상대방이 느끼는 영향</div>
-                <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">${escapeHtml(item.detail.impact)}</p>
+                <p class="report-justify text-xs sm:text-sm text-slate-700 leading-relaxed">${escapeHtml(item.detail.impact)}</p>
               </div>
               <div class="rounded-xl bg-slate-50 p-3">
                 <div class="text-xs font-bold text-slate-800 mb-1.5">대신 해 볼 행동</div>
