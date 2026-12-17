@@ -356,7 +356,7 @@
               <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
             <p class="text-xs sm:text-sm font-medium text-teal-900 leading-relaxed">
-              점검을 통해 지금보다 업무나 관계에 더 도움이 될 것 같은 사람으로 진단합니다.
+              소통을 점검하면 지금보다 업무나 관계가 더 좋아질 것 같은 한 사람을 떠올려 주세요.
             </p>
           </div>
 
@@ -589,7 +589,7 @@
 
         <div class="html2pdf__page-break" aria-hidden="true"></div>
 
-        <!-- ② SECTION 02: 영역별 진단 결과 (PDF 2페이지) -->
+        <!-- ② SECTION 02: 영역별 진단 결과 + 대표 습관 TOP 3 (PDF 2페이지) -->
         <article class="print-card pdf-sheet pdf-avoid-break w-full box-border bg-white rounded-3xl border border-line shadow-sm p-6 sm:p-8">
           <div class="pdf-sheet-body">
             <div class="flex flex-wrap items-end justify-between gap-2 pb-4 mb-5 border-b border-slate-100">
@@ -601,7 +601,16 @@
             </div>
 
             <div id="johariMatrixContainer" class="mb-4"></div>
-            <div id="domainBarsContainer" class="space-y-2.5"></div>
+            <div id="domainBarsContainer" class="space-y-2.5 mb-4"></div>
+
+            <!-- 내 응답에서 포착된 대표 습관 TOP 3 -->
+            <div id="topHabitsContainer" class="rounded-2xl bg-slate-50 border border-slate-200/80 p-3.5 sm:p-4">
+              <div class="flex items-center justify-between gap-2 mb-2.5">
+                <h3 class="text-xs sm:text-sm font-bold text-slate-900">💡 나의 응답에서 포착된 대표 습관 (TOP 3)</h3>
+                <span class="text-[10px] font-medium text-slate-500">응답 점수 기준</span>
+              </div>
+              <ul id="topHabitsList" class="space-y-2"></ul>
+            </div>
           </div>
 
           <div class="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
@@ -695,6 +704,8 @@
               <h3 class="text-sm font-bold text-slate-800 mb-3">영역별 이중 막대그래프 비교</h3>
               <div id="pdfCompareBarsContainer" class="space-y-3"></div>
             </div>
+
+            <div id="pdfCompareQuestionBox" class="rounded-2xl bg-amber-50/70 border border-amber-200/80 p-3.5 text-xs sm:text-sm text-amber-950 leading-relaxed"></div>
           </div>
 
           <div class="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
@@ -751,6 +762,7 @@
 
           <div id="compareInsightBox" class="rounded-2xl bg-indigo-50/80 border border-indigo-200/80 p-3.5 text-xs sm:text-sm text-indigo-950 leading-relaxed"></div>
           <div id="compareBarsContainer" class="space-y-3 pt-1"></div>
+          <div id="compareQuestionBox" class="rounded-2xl bg-amber-50/70 border border-amber-200/80 p-3.5 text-xs sm:text-sm text-amber-950 leading-relaxed"></div>
         </div>
 
         <p id="compareEmptyNote" class="text-xs text-slate-500 leading-relaxed">
@@ -1412,6 +1424,27 @@
         }
       }
 
+      // 나의 응답에서 포착된 대표 습관 TOP 3 추출 (환산 점수 4점 이상 우선)
+      const scoredItems = QUESTIONS.map(q => {
+        const raw = answers[q.id];
+        if (typeof raw !== 'number') return null;
+        const effectiveScore = q.reverse ? (6 - raw) : raw;
+        return {
+          id: q.id,
+          domain: q.domain,
+          meta: DOMAINS[q.domain],
+          raw,
+          effectiveScore,
+          reverse: q.reverse,
+          text: formatQuestionText(q.text, currentTargetName)
+        };
+      }).filter(Boolean);
+
+      const topHabits = scoredItems
+        .filter(item => !item.reverse)
+        .sort((a, b) => b.raw - a.raw)
+        .slice(0, 3);
+
       const today = new Date();
       const dateStr = `${today.getFullYear()}년 ${today.getMonth() + 1}월 ${today.getDate()}일`;
       const isoDate = today.toISOString().slice(0, 10);
@@ -1426,6 +1459,7 @@
         domainResults,
         ranked,
         top3Ids: ranked.slice(0, 3).map(d => d.id),
+        topHabits,
         delta,
         overallKey,
         overallType: OVERALL_TYPES[overallKey],
@@ -1465,7 +1499,7 @@
       });
     }
 
-    function syncPdfCompareSheet(prev, curr, insightHtml, barsHtml) {
+    function syncPdfCompareSheet(prev, curr, insightHtml, barsHtml, questionHtml = '') {
       const pageBreakEl = document.getElementById('pdfComparePageBreak');
       const sheetEl = document.getElementById('pdfCompareSheet');
       const metaBadge = document.getElementById('pdfCompareMetaBadge');
@@ -1473,6 +1507,7 @@
       const currLegend = document.getElementById('pdfCompareCurrLegend');
       const insightBox = document.getElementById('pdfCompareInsightBox');
       const barsContainer = document.getElementById('pdfCompareBarsContainer');
+      const questionBox = document.getElementById('pdfCompareQuestionBox');
 
       if (!prev || !curr) {
         if (pageBreakEl) pageBreakEl.classList.add('hidden');
@@ -1486,6 +1521,7 @@
       if (currLegend) currLegend.textContent = `현재 대상: ${curr.targetName} (${curr.targetRelation}) · 현재`;
       if (insightBox) insightBox.innerHTML = insightHtml;
       if (barsContainer) barsContainer.innerHTML = barsHtml;
+      if (questionBox) questionBox.innerHTML = questionHtml;
 
       updatePageIndicators(true);
     }
@@ -1535,6 +1571,7 @@
       const resultBox = document.getElementById('compareResultBox');
       const insightBox = document.getElementById('compareInsightBox');
       const barsContainer = document.getElementById('compareBarsContainer');
+      const questionBox = document.getElementById('compareQuestionBox');
       const prevLegend = document.getElementById('comparePrevLegend');
       const currLegend = document.getElementById('compareCurrLegend');
       const deleteBtn = document.getElementById('deleteSelectedHistoryBtn');
@@ -1544,7 +1581,7 @@
         resultBox.classList.add('hidden');
         if (deleteBtn) deleteBtn.classList.add('hidden');
         selectedCompareData = null;
-        syncPdfCompareSheet(null, null, '', '');
+        syncPdfCompareSheet(null, null, '', '', '');
         renderJohariMatrix(latestReportData, null);
         return;
       }
@@ -1568,10 +1605,10 @@
       if (currLegend) currLegend.textContent = `${curr.targetName} (${curr.targetRelation}) · 현재`;
 
       const areas = [
-        { key: 'open', label: '열린 영역', color: 'bg-teal-600' },
-        { key: 'blind', label: '보이지 않는 영역', color: 'bg-amber-500' },
-        { key: 'hidden', label: '숨겨진 영역', color: 'bg-indigo-600' },
-        { key: 'unknown', label: '미지의 영역', color: 'bg-violet-600' }
+        { key: 'open', label: '열린 영역' },
+        { key: 'blind', label: '보이지 않는 영역' },
+        { key: 'hidden', label: '숨겨진 영역' },
+        { key: 'unknown', label: '미지의 영역' }
       ];
 
       const diffs = areas.map(a => {
@@ -1583,49 +1620,104 @@
 
       const sortedByDiff = [...diffs].sort((a, b) => b.absDiff - a.absDiff);
       const top1 = sortedByDiff[0];
-      const top2 = sortedByDiff[1];
+
+      const pName = escapeHtml(prev.targetName);
+      const cName = escapeHtml(curr.targetName);
+      const pRel = escapeHtml(prev.relation);
+      const cRel = escapeHtml(curr.relation);
 
       let insightHtml = '';
+      let questionHtml = '';
+
       if (top1.absDiff < 0.25) {
-        insightHtml = `<strong>${escapeHtml(prev.targetName)}(${escapeHtml(prev.relation)})</strong>님과 <strong>${escapeHtml(curr.targetName)}(${escapeHtml(curr.targetRelation)})</strong>님에게 비슷한 소통 스타일을 보이고 계십니다.`;
+        insightHtml = `
+          <p class="font-bold text-indigo-950 mb-1">💡 일관된 소통 스타일을 유지하고 계십니다</p>
+          <p><strong>${pName}(${pRel})</strong>님과 <strong>${cName}(${cRel})</strong>님에게 큰 차이 없이 비슷한 방식으로 다가가고 있습니다.</p>
+        `;
+        questionHtml = `<strong>💬 생각해 보기:</strong> 두 분 모두에게 비슷한 스타일로 대하고 있지만, 그중 더 깊이 신뢰를 쌓고 싶은 한 사람은 누구인가요?`;
       } else {
-        const dir1 = top1.diff > 0 ? '높습니다' : '낮습니다';
+        const openDiff = diffs.find(d => d.key === 'open').diff;
+        const moreOpenName = openDiff >= 0 ? cName : pName;
+        const lessOpenName = openDiff >= 0 ? pName : cName;
         const sign1 = top1.diff > 0 ? '+' : '';
-        const extra = top2.absDiff >= 0.25
-          ? `, <strong>${top2.label}</strong>은 <strong>${top2.diff > 0 ? '+' : ''}${top2.diff.toFixed(2)}</strong> 차이납니다`
-          : '';
-        insightHtml = `<strong>${escapeHtml(prev.targetName)}(${escapeHtml(prev.relation)})</strong>님과 비교했을 때, <strong>${escapeHtml(curr.targetName)}(${escapeHtml(curr.targetRelation)})</strong>님 앞에서는 <strong>${top1.label}</strong>이 <strong>${sign1}${top1.diff.toFixed(2)}</strong> 더 ${dir1}${extra}.`;
+
+        let headline = '';
+        let transferTip = '';
+
+        if (top1.key === 'open' || top1.key === 'hidden') {
+          headline = `<strong>${moreOpenName}</strong>님 앞에서는 비교적 편안하게 소통하는 반면, <strong>${lessOpenName}</strong>님 앞에서는 다소 조심스럽고 방어적인 태도를 보이고 있어요.`;
+          transferTip = `<strong>${moreOpenName}</strong>님에게 평소 편하게 의견이나 상태를 공유하는 방식 중 딱 한 가지만 <strong>${lessOpenName}</strong>님께도 먼저 시도해 보세요.`;
+        } else if (top1.key === 'blind') {
+          const higherBlind = top1.diff > 0 ? cName : pName;
+          const lowerBlind = top1.diff > 0 ? pName : cName;
+          headline = `<strong>${lowerBlind}</strong>님보다 <strong>${higherBlind}</strong>님과의 관계에서 피드백을 확인하거나 수용하는 빈도가 더 낮습니다.`;
+          transferTip = `<strong>${lowerBlind}</strong>님에게 하듯, <strong>${higherBlind}</strong>님께도 "제가 전달한 방식 중 불편한 점은 없었나요?"라고 가볍게 물어보세요.`;
+        } else {
+          const higherUnk = top1.diff > 0 ? cName : pName;
+          const lowerUnk = top1.diff > 0 ? pName : cName;
+          headline = `<strong>${lowerUnk}</strong>님보다 <strong>${higherUnk}</strong>님과는 아직 새로운 협업 방식이나 깊은 대화를 시도해 볼 기회가 적었습니다.`;
+          transferTip = `<strong>${higherUnk}</strong>님과 짧은 대화나 새로운 업무 방식을 작게 한 번 시도해 보며 서로의 강점을 발견해 보세요.`;
+        }
+
+        insightHtml = `
+          <p class="font-bold text-indigo-950 mb-1.5">💡 핵심 해석 <span class="text-xs font-semibold text-indigo-700">(가장 큰 차이: ${top1.label} ${sign1}${top1.diff.toFixed(2)})</span></p>
+          <p class="mb-2">${headline}</p>
+          <div class="rounded-xl bg-white/80 border border-indigo-200/70 px-3 py-2 text-xs text-indigo-900">
+            <strong>[강점 전이 팁]</strong> ${transferTip}
+          </div>
+        `;
+        questionHtml = `<strong>💬 생각해 보기:</strong> <strong>${cName}(${cRel})</strong>님과 대화할 때 <strong>${pName}(${pRel})</strong>님과 가장 다르게 느껴지는 '불편한 지점'은 무엇인가요?`;
       }
+
       insightBox.innerHTML = insightHtml;
+      if (questionBox) questionBox.innerHTML = questionHtml;
 
       const barsHtml = diffs.map(item => {
         const prevPct = Math.round((item.prevVal / 5) * 100);
         const currPct = Math.round((item.currVal / 5) * 100);
         const sign = item.diff > 0 ? '+' : '';
-        const diffBadge = item.absDiff < 0.01
+        const isKeyDiff = item.absDiff >= 0.5;
+        const isZero = item.absDiff < 0.01;
+
+        const cardStyle = isKeyDiff
+          ? 'border-indigo-300 bg-white shadow-sm'
+          : isZero
+            ? 'border-slate-200/70 bg-slate-50/40 opacity-75'
+            : 'border-slate-200 bg-slate-50/50';
+
+        const diffBadge = isZero
           ? 'bg-slate-100 text-slate-500'
           : item.diff > 0
             ? 'bg-teal-50 text-teal-800 border border-teal-200'
             : 'bg-rose-50 text-rose-700 border border-rose-200';
 
+        const keyBadge = isKeyDiff
+          ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-indigo-100 text-indigo-800">핵심 차이</span>'
+          : '';
+
         return `
-          <div class="rounded-2xl border border-slate-200 bg-slate-50/50 p-3 space-y-2">
+          <div class="rounded-2xl border p-3 space-y-2 transition-all ${cardStyle}">
             <div class="flex items-center justify-between gap-2">
-              <span class="text-xs sm:text-sm font-bold text-slate-900">${item.label}</span>
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs sm:text-sm font-bold text-slate-900">${item.label}</span>
+                ${keyBadge}
+              </div>
               <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${diffBadge}">${sign}${item.diff.toFixed(2)}</span>
             </div>
             <div class="space-y-1.5">
               <div class="flex items-center gap-2">
+                <span class="w-14 truncate text-[11px] font-medium text-slate-500">${pName}</span>
                 <div class="flex-1 h-2 bg-slate-200 rounded-full overflow-hidden">
                   <div class="h-full bg-slate-400 rounded-full transition-all duration-500" style="width: ${prevPct}%"></div>
                 </div>
-                <span class="w-9 text-right text-[11px] font-medium text-slate-500">${item.prevVal.toFixed(2)}</span>
+                <span class="w-8 text-right text-[11px] font-medium text-slate-500">${item.prevVal.toFixed(2)}</span>
               </div>
               <div class="flex items-center gap-2">
+                <span class="w-14 truncate text-[11px] font-bold text-indigo-900">${cName}</span>
                 <div class="flex-1 h-2.5 bg-slate-200 rounded-full overflow-hidden">
-                  <div class="h-full ${item.color} rounded-full transition-all duration-500" style="width: ${currPct}%"></div>
+                  <div class="h-full bg-indigo-600 rounded-full transition-all duration-500" style="width: ${currPct}%"></div>
                 </div>
-                <span class="w-9 text-right text-[11px] font-bold text-slate-900">${item.currVal.toFixed(2)}</span>
+                <span class="w-8 text-right text-[11px] font-bold text-slate-900">${item.currVal.toFixed(2)}</span>
               </div>
             </div>
           </div>
@@ -1633,13 +1725,28 @@
       }).join('');
       barsContainer.innerHTML = barsHtml;
 
-      syncPdfCompareSheet(prev, curr, insightHtml, barsHtml);
+      syncPdfCompareSheet(prev, curr, insightHtml, barsHtml, questionHtml);
       resultBox.classList.remove('hidden');
     }
 
     /*************************************************************************
      * 7. 결과 보고서 화면 렌더링
      *************************************************************************/
+    function renderTopHabits(data) {
+      const listEl = document.getElementById('topHabitsList');
+      if (!listEl || !data.topHabits) return;
+
+      listEl.innerHTML = data.topHabits.map(item => `
+        <li class="rounded-xl bg-white border border-slate-200/80 px-3 py-2 flex items-start justify-between gap-2">
+          <div class="space-y-1">
+            <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold border ${item.meta.softBg} ${item.meta.softBorder} ${item.meta.badgeText}">${escapeHtml(item.meta.name)}</span>
+            <p class="text-[11px] sm:text-xs text-slate-800 leading-snug">“${escapeHtml(item.text)}”</p>
+          </div>
+          <span class="shrink-0 px-2 py-0.5 rounded-full bg-slate-900 text-white text-[10px] font-bold">${item.raw}점</span>
+        </li>
+      `).join('');
+    }
+
     function renderJohariMatrix(data, compareData = null) {
       const container = document.getElementById('johariMatrixContainer');
       if (!container) return;
@@ -1697,7 +1804,7 @@
               <span class="bg-[#0D2B66] text-white text-[10px] sm:text-xs font-bold px-2.5 py-0.5 shrink-0">${badgeLabel}</span>
               <span class="text-[11px] sm:text-xs font-bold text-slate-900 leading-tight">${escapeHtml(item.meta.name)}</span>
             </div>
-            <div class="flex-1 flex flex-col items-center justify-center text-center px-2 py-3 sm:py-4">
+            <div class="flex-1 flex flex-col items-center justify-center text-center px-2 py-2.5 sm:py-3">
               <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/95 border border-slate-300/90 shadow-sm">
                 <span class="text-xs sm:text-sm font-bold text-slate-900">${item.displayMean}</span>
                 <span class="text-[11px] sm:text-xs font-bold ${item.level.key === 'high' ? 'text-rose-700' : item.level.key === 'mod' ? 'text-sky-700' : 'text-slate-600'}">${item.level.label}</span>
@@ -1734,7 +1841,7 @@
         : '';
 
       container.innerHTML = `
-        <div class="rounded-2xl bg-slate-50/80 border border-slate-200/80 p-3 sm:p-4">
+        <div class="rounded-2xl bg-slate-50/80 border border-slate-200/80 p-3">
           ${legendHtml}
           <div class="grid grid-cols-[44px_1fr_34px] sm:grid-cols-[58px_1fr_42px] items-end mb-1.5">
             <div></div>
@@ -1758,13 +1865,13 @@
                 자기<br/>개방<br/>
                 <span class="text-teal-700">${scoreA}</span>
               </div>
-              <div class="johari-arrow-down w-4 sm:w-5 h-full min-h-[260px] bg-slate-400 text-white flex flex-col items-center justify-between pt-1.5 pb-4 text-[8px] sm:text-[9px] font-bold select-none">
+              <div class="johari-arrow-down w-4 sm:w-5 h-full min-h-[220px] bg-slate-400 text-white flex flex-col items-center justify-between pt-1.5 pb-4 text-[8px] sm:text-[9px] font-bold select-none">
                 ${renderScaleTicks(scoreA)}
               </div>
             </div>
 
             <div
-              class="relative grid border-2 border-slate-500 bg-white overflow-hidden min-h-[236px]"
+              class="relative grid border-2 border-slate-500 bg-white overflow-hidden min-h-[205px]"
               style="grid-template-columns: ${colLeftPct}% ${100 - colLeftPct}%; grid-template-rows: ${rowTopPct}% ${100 - rowTopPct}%;"
             >
               ${renderQuadCell(dOpen, 'Open', 'bg-white', 'border-r border-b border-slate-400')}
@@ -1801,10 +1908,6 @@
             </div>
             <div></div>
           </div>
-
-          <p class="mt-2.5 text-[11px] text-slate-500 text-center leading-relaxed">
-            자기개방과 타인 피드백 수용 수준이 높아질수록 왼쪽 위 <strong>열린 영역(Open)</strong>이 넓어지고 갈등 잠재 영역이 줄어듭니다.
-          </p>
         </div>
       `;
     }
@@ -1816,16 +1919,16 @@
       container.innerHTML = data.ranked.map((item, idx) => {
         const isTop3 = idx < 3;
         return `
-          <div class="rounded-2xl border ${isTop3 ? 'border-slate-300 bg-white' : 'border-slate-200 bg-slate-50/70'} p-3.5">
-            <div class="flex items-center justify-between mb-1.5">
+          <div class="rounded-2xl border ${isTop3 ? 'border-slate-300 bg-white' : 'border-slate-200 bg-slate-50/70'} p-3">
+            <div class="flex items-center justify-between mb-1">
               <div class="flex items-center gap-2">
                 <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isTop3 ? 'bg-slate-900 text-white' : 'bg-slate-200 text-slate-600'}">${idx + 1}위</span>
-                <span class="text-sm font-bold text-slate-900">${escapeHtml(item.meta.name)}</span>
-                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold border ${item.level.badgeClass}">${escapeHtml(item.level.label)}</span>
+                <span class="text-xs sm:text-sm font-bold text-slate-900">${escapeHtml(item.meta.name)}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${item.level.badgeClass}">${escapeHtml(item.level.label)}</span>
               </div>
-              <span class="text-sm font-bold text-slate-900">${item.displayMean} <span class="text-xs font-normal text-slate-400">/ 5.00</span></span>
+              <span class="text-xs sm:text-sm font-bold text-slate-900">${item.displayMean} <span class="text-[11px] font-normal text-slate-400">/ 5.00</span></span>
             </div>
-            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
               <div class="h-full rounded-full ${item.meta.barColor}" style="width: ${item.percent}%"></div>
             </div>
           </div>
@@ -1895,6 +1998,7 @@
 
       renderJohariMatrix(data, selectedCompareData);
       renderDomainBars(data);
+      renderTopHabits(data);
 
       const detailsContainer = document.getElementById('domainDetailsContainer');
       const detailsContainerPart2 = document.getElementById('domainDetailsContainerPart2');
